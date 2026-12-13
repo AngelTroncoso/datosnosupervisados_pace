@@ -26,9 +26,11 @@ export function runKMeans(data, columns, k) {
   const n = normalized.length;
   const dims = columns.length;
 
-  // Initialize centroids by picking k random distinct points
-  const indices = shuffleIndices(n, k);
-  let centroids = indices.map((i) => [...normalized[i]]);
+  // Initialize centroids using K-Means++ for stable, reproducible-quality results.
+  // Uses a seeded LCG so the sequence is deterministic across re-renders for the
+  // same (data, columns, k) combination.
+  const seed = n * 1000 + k * 100 + dims;
+  let centroids = kmeansppInit(normalized, k, seed);
   let clusters = new Array(n).fill(0);
 
   let changed = true;
@@ -96,11 +98,54 @@ function euclidean(a, b) {
   return Math.sqrt(a.reduce((sum, v, i) => sum + (v - b[i]) ** 2, 0));
 }
 
-function shuffleIndices(n, k) {
-  const all = Array.from({ length: n }, (_, i) => i);
-  for (let i = all.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [all[i], all[j]] = [all[j], all[i]];
+/**
+ * Seeded LCG (Lehmer/Park-Miller) returning a float in [0, 1).
+ * Returns a next-state function: each call advances and returns a value.
+ */
+function makeLCG(seed) {
+  let state = (seed >>> 0) || 1;
+  return function () {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    return state / 0x100000000;
+  };
+}
+
+/**
+ * K-Means++ initialization for stable centroid selection.
+ * Uses a seeded RNG so results are deterministic for the same inputs.
+ */
+function kmeansppInit(normalized, k, seed) {
+  const rng = makeLCG(seed);
+  const n = normalized.length;
+  const centroids = [];
+
+  // Pick first centroid uniformly at random
+  const firstIdx = Math.floor(rng() * n);
+  centroids.push([...normalized[firstIdx]]);
+
+  for (let c = 1; c < k; c++) {
+    // Compute squared distances to nearest existing centroid
+    const dists = normalized.map((point) => {
+      const minDist = centroids.reduce((best, centroid) => {
+        const d = euclidean(point, centroid);
+        return d < best ? d : best;
+      }, Infinity);
+      return minDist * minDist;
+    });
+
+    const total = dists.reduce((s, d) => s + d, 0);
+    let threshold = rng() * total;
+
+    let chosen = n - 1;
+    for (let i = 0; i < n; i++) {
+      threshold -= dists[i];
+      if (threshold <= 0) {
+        chosen = i;
+        break;
+      }
+    }
+    centroids.push([...normalized[chosen]]);
   }
-  return all.slice(0, k);
+
+  return centroids;
 }

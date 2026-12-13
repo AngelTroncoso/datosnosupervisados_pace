@@ -49,6 +49,9 @@ function extractNumericColumns(data) {
   if (!data || data.length === 0) return [];
   const allKeys = Object.keys(data[0]);
   return allKeys.filter((key) => {
+    // Exclude columns whose name is exactly "id" (case-insensitive) — sequential
+    // identifiers pass the numeric check but are meaningless for analysis.
+    if (key.trim().toLowerCase() === 'id') return false;
     const sample = data.slice(0, 20);
     const numericCount = sample.filter(
       (row) => row[key] !== null && row[key] !== undefined && !isNaN(Number(row[key]))

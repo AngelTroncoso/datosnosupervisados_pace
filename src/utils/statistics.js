@@ -57,24 +57,35 @@ export function detectOutliers(data, column) {
 
 /**
  * Compute Pearson correlation matrix for selected columns.
+ * For each column pair, only rows where BOTH columns are non-NaN are used,
+ * ensuring the two vectors are aligned to the same observations.
  * @param {object[]} data
  * @param {string[]} columns
  * @returns {number[][]} NxN matrix
  */
 export function computeCorrelationMatrix(data, columns) {
-  const vectors = columns.map((col) =>
-    data.map((row) => Number(row[col])).filter((v) => !isNaN(v))
+  // Keep the full per-row numeric value (NaN preserved) for joint masking
+  const rawVectors = columns.map((col) =>
+    data.map((row) => Number(row[col]))
   );
 
   return columns.map((_, i) =>
     columns.map((_, j) => {
       if (i === j) return 1;
-      const a = vectors[i];
-      const b = vectors[j];
-      const len = Math.min(a.length, b.length);
-      if (len < 2) return 0;
+      // Build joint mask: indices where BOTH columns are non-NaN
+      const jointA = [];
+      const jointB = [];
+      for (let r = 0; r < rawVectors[i].length; r++) {
+        const a = rawVectors[i][r];
+        const b = rawVectors[j][r];
+        if (!isNaN(a) && !isNaN(b)) {
+          jointA.push(a);
+          jointB.push(b);
+        }
+      }
+      if (jointA.length < 2) return 0;
       try {
-        return ss.sampleCorrelation(a.slice(0, len), b.slice(0, len));
+        return ss.sampleCorrelation(jointA, jointB);
       } catch {
         return 0;
       }

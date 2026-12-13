@@ -66,6 +66,19 @@ terraform -version
 
 ### Pasos de despliegue
 
+> **Recomendación de seguridad:** Nunca pases el `github_token` directamente en la línea de comandos — queda guardado en el historial del shell. Usa un archivo `terraform.tfvars` (que ya está en `.gitignore`) o variables de entorno con el prefijo `TF_VAR_`:
+>
+> ```powershell
+> # Opción A — archivo terraform.tfvars (recomendado)
+> # Crea infra/terraform.tfvars con:
+> # github_repo   = "https://github.com/tu-usuario/tu-repo"
+> # github_token  = "ghp_xxxxxxxxxxxx"
+>
+> # Opción B — variables de entorno
+> $env:TF_VAR_github_repo   = "https://github.com/tu-usuario/tu-repo"
+> $env:TF_VAR_github_token  = "ghp_xxxxxxxxxxxx"
+> ```
+
 ```bash
 # 1. Ir al directorio de infraestructura
 cd infra
@@ -73,18 +86,12 @@ cd infra
 # 2. Inicializar Terraform
 terraform init
 
-# 3. Revisar el plan de cambios
-terraform plan -var="github_repo=https://github.com/tu-usuario/tu-repo" \
-               -var="github_token=ghp_xxxxxxxxxxxx"
+# 3. Revisar el plan de cambios (usar tfvars o TF_VAR_ env, ver nota arriba)
+terraform plan
 
 # 4. Aplicar la infraestructura
-terraform apply -var="github_repo=https://github.com/tu-usuario/tu-repo" \
-                -var="github_token=ghp_xxxxxxxxxxxx"
+terraform apply
 ```
-
-Terraform creará la app en AWS Amplify y configurará la rama principal con auto-build activado. Cada push a `main` disparará un nuevo build.
-
-> **Recomendación de seguridad:** guarda las variables sensibles en un archivo `terraform.tfvars` que esté en `.gitignore`, o usa variables de entorno con el prefijo `TF_VAR_`.
 
 ## Estructura del proyecto
 
