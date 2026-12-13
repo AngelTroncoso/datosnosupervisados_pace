@@ -32,6 +32,7 @@ export default function App() {
             const parsed = results.data;
             const allKeys = parsed.length > 0 ? Object.keys(parsed[0]) : [];
             const numericCols = allKeys.filter((key) => {
+              if (key.toLowerCase() === 'id') return false;
               const sample = parsed.slice(0, 20);
               const numCount = sample.filter(
                 (row) =>

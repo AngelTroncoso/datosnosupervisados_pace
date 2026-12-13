@@ -18,7 +18,7 @@ variable "github_token" {
 variable "branch" {
   description = "Rama a desplegar"
   type        = string
-  default     = "main"
+  default     = "master"
 }
 
 variable "aws_region" {
