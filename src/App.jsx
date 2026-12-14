@@ -71,19 +71,21 @@ export default function App() {
   const goToPhase = (phase) => setCurrentPhase(phase);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-dark-bg">
       {/* Header */}
-      <header className="bg-gradient-to-r from-blue-700 to-blue-500 text-white px-4 py-4 shadow-lg">
+      <header className="bg-black/90 border-b border-cyan-500/30 px-4 py-4 shadow-lg backdrop-blur-md">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold tracking-tight">📊 PACE Data Analysis</h1>
-            <p className="text-blue-200 text-xs mt-0.5">
-              Análisis de datos no supervisados · Metodología Google PACE
+            <h1 className="text-xl font-orbitron font-bold tracking-widest text-neon-cyan glow-cyan-sm">
+              ◈ PACE DATA ANALYSIS
+            </h1>
+            <p className="text-cyan-400/60 text-xs mt-0.5 font-mono tracking-wider">
+              UNSUPERVISED ANALYSIS · GOOGLE PACE METHODOLOGY
             </p>
           </div>
           {data.length > 0 && (
-            <span className="bg-blue-800 text-blue-100 text-xs px-3 py-1 rounded-full">
-              {data.length} registros cargados
+            <span className="border border-cyan-500/50 text-cyan-400 text-xs px-3 py-1 rounded-sm font-mono glow-cyan-sm">
+              ▸ {data.length} RECORDS LOADED
             </span>
           )}
         </div>

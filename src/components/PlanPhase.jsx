@@ -30,81 +30,82 @@ export default function PlanPhase({
   };
 
   return (
-    <div className="max-w-3xl mx-auto py-8 px-4 space-y-6">
+    <div className="max-w-3xl mx-auto py-8 px-4 space-y-6 animate-fade-in">
       <div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-1">📋 Fase Plan</h2>
-        <p className="text-gray-500 text-sm">
-          Define el objetivo del análisis y carga tu conjunto de datos.
+        <h2 className="text-2xl font-orbitron font-bold text-neon-cyan mb-1 tracking-wider">
+          ▸ PHASE: PLAN
+        </h2>
+        <p className="text-cyan-500/70 text-sm font-mono tracking-wider">
+          DEFINE ANALYSIS OBJECTIVE AND LOAD YOUR DATASET
         </p>
       </div>
 
       {/* Objective */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
-          🎯 Objetivo del análisis
+      <div className="glass-card rounded-sm p-5">
+        <label className="block text-sm font-mono font-semibold text-cyan-400 mb-2 tracking-widest">
+          ◈ ANALYSIS OBJECTIVE
         </label>
         <textarea
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"
+          className="w-full border border-cyan-500/30 rounded-sm px-3 py-2 text-sm text-cyan-200 bg-dark-bg/60 focus:outline-none focus:border-neon-cyan focus:shadow-[0_0_8px_#00FFFF40] resize-none font-mono placeholder-cyan-800 transition-all duration-200"
           rows={3}
-          placeholder="Ejemplo: Segmentar clientes según su comportamiento de compra para personalizar campañas de marketing..."
+          placeholder="EXAMPLE: Segment customers by purchase behavior to personalize marketing campaigns..."
           value={objective}
           onChange={(e) => onObjectiveChange(e.target.value)}
         />
         {!hasObjective && (
-          <p className="text-xs text-amber-500 mt-1">⚠ Define el objetivo antes de continuar.</p>
+          <p className="text-xs text-amber-400 mt-1 font-mono">⚠ DEFINE OBJECTIVE BEFORE CONTINUING.</p>
         )}
       </div>
 
       {/* File upload */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-        <h3 className="text-sm font-semibold text-gray-700 mb-3">📁 Cargar datos</h3>
+      <div className="glass-card rounded-sm p-5">
+        <h3 className="text-sm font-mono font-semibold text-cyan-400 mb-3 tracking-widest">◈ LOAD DATA</h3>
         <FileUpload onDataLoaded={onDataLoaded} />
         <div className="mt-3 flex items-center gap-2">
-          <div className="flex-1 border-t border-gray-200" />
-          <span className="text-xs text-gray-400">o</span>
-          <div className="flex-1 border-t border-gray-200" />
+          <div className="flex-1 border-t border-cyan-900/50" />
+          <span className="text-xs text-cyan-700 font-mono">OR</span>
+          <div className="flex-1 border-t border-cyan-900/50" />
         </div>
         <button
           onClick={onUseSampleData}
-          className="mt-3 w-full border border-blue-300 text-blue-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-50 transition-colors duration-200"
+          className="mt-3 w-full border border-cyan-500/40 text-cyan-400 px-4 py-2 rounded-sm text-sm font-mono font-medium hover:border-neon-cyan hover:text-neon-cyan hover:shadow-[0_0_10px_#00FFFF30] transition-all duration-200 tracking-widest"
         >
-          📊 Usar datos de ejemplo (clientes ficticios)
+          ◈ USE SAMPLE DATA (FICTIONAL CUSTOMERS)
         </button>
       </div>
 
       {/* Column selector */}
       {hasData && columns && columns.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-          <h3 className="text-sm font-semibold text-gray-700 mb-1">
-            🔢 Seleccionar columnas numéricas para analizar
+        <div className="glass-card rounded-sm p-5">
+          <h3 className="text-sm font-mono font-semibold text-cyan-400 mb-1 tracking-widest">
+            ◈ SELECT NUMERIC COLUMNS FOR ANALYSIS
           </h3>
-          <p className="text-xs text-gray-400 mb-3">
-            Elige al menos 2 columnas. Se encontraron {columns.length} columnas numéricas en tu
-            archivo.
+          <p className="text-xs text-cyan-700 mb-3 font-mono">
+            SELECT AT LEAST 2 COLUMNS. FOUND {columns.length} NUMERIC COLUMNS.
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {columns.map((col) => (
               <label
                 key={col}
-                className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-colors duration-150 ${
+                className={`flex items-center gap-2 p-2 rounded-sm border cursor-pointer transition-all duration-150 font-mono text-xs ${
                   selectedColumns && selectedColumns.includes(col)
-                    ? 'border-blue-400 bg-blue-50'
-                    : 'border-gray-200 hover:border-blue-300'
+                    ? 'border-neon-cyan/60 bg-cyan-500/10 text-neon-cyan'
+                    : 'border-cyan-900/40 text-cyan-600 hover:border-cyan-500/50'
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={selectedColumns ? selectedColumns.includes(col) : false}
                   onChange={() => toggleColumn(col)}
-                  className="accent-blue-600"
+                  className="accent-cyan-400"
                 />
-                <span className="text-sm text-gray-700 truncate">{col}</span>
+                <span className="truncate">{col}</span>
               </label>
             ))}
           </div>
           {selectedCount < 2 && (
-            <p className="text-xs text-amber-500 mt-2">
-              ⚠ Selecciona al menos 2 columnas para continuar.
+            <p className="text-xs text-amber-400 mt-2 font-mono">
+              ⚠ SELECT AT LEAST 2 COLUMNS TO CONTINUE.
             </p>
           )}
         </div>
@@ -115,13 +116,13 @@ export default function PlanPhase({
         <button
           onClick={onNext}
           disabled={!canContinue}
-          className={`px-6 py-3 rounded-xl font-semibold text-sm transition-all duration-200 ${
+          className={`px-6 py-3 rounded-sm font-mono font-semibold text-sm transition-all duration-200 tracking-widest ${
             canContinue
-              ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg'
-              : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+              ? 'bg-gradient-to-r from-cyan-500 to-electric-blue text-black hover:shadow-[0_0_15px_#00FFFF] shadow-md'
+              : 'bg-dark-card text-cyan-900 border border-cyan-900/30 cursor-not-allowed'
           }`}
         >
-          Continuar a Análisis →
+          CONTINUE TO ANALYSIS →
         </button>
       </div>
     </div>

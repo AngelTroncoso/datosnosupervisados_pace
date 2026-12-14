@@ -3,9 +3,9 @@ import { computeDescriptiveStats, detectOutliers, computeCorrelationMatrix } fro
 
 function correlationColor(value) {
   const abs = Math.abs(value);
-  if (abs >= 0.7) return value > 0 ? 'bg-green-200 text-green-900' : 'bg-red-200 text-red-900';
-  if (abs >= 0.4) return value > 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800';
-  return 'bg-gray-100 text-gray-700';
+  if (abs >= 0.7) return value > 0 ? 'bg-neon-green/20 text-neon-green border-neon-green/30' : 'bg-red-500/20 text-red-400 border-red-500/30';
+  if (abs >= 0.4) return value > 0 ? 'bg-neon-green/10 text-neon-green/80 border-neon-green/20' : 'bg-red-500/10 text-red-400/80 border-red-500/20';
+  return 'bg-dark-card text-cyan-600 border-cyan-900/30';
 }
 
 export default function AnalyzePhase({ data, selectedColumns, onAnalysisComplete, onNext }) {
@@ -38,44 +38,46 @@ export default function AnalyzePhase({ data, selectedColumns, onAnalysisComplete
   };
 
   return (
-    <div className="max-w-5xl mx-auto py-8 px-4 space-y-6">
+    <div className="max-w-5xl mx-auto py-8 px-4 space-y-6 animate-fade-in">
       <div>
-        <h2 className="text-2xl font-bold text-gray-800 mb-1">🔍 Fase Analyze</h2>
-        <p className="text-gray-500 text-sm">
-          Estadísticas descriptivas, detección de outliers y correlaciones entre variables.
+        <h2 className="text-2xl font-orbitron font-bold text-neon-cyan mb-1 tracking-wider">
+          ▸ PHASE: ANALYZE
+        </h2>
+        <p className="text-cyan-500/70 text-sm font-mono tracking-wider">
+          DESCRIPTIVE STATISTICS · OUTLIER DETECTION · VARIABLE CORRELATIONS
         </p>
       </div>
 
       {/* Descriptive stats table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-        <h3 className="font-semibold text-gray-700 mb-3 text-sm">📊 Estadísticas descriptivas</h3>
+      <div className="glass-card rounded-sm p-5">
+        <h3 className="font-mono font-semibold text-cyan-400 mb-3 text-sm tracking-widest">◈ DESCRIPTIVE STATISTICS</h3>
         <div className="overflow-x-auto">
-          <table className="min-w-full text-xs">
+          <table className="min-w-full text-xs font-mono">
             <thead>
-              <tr className="bg-gray-50">
-                <th className="px-3 py-2 text-left font-semibold text-gray-600">Columna</th>
-                <th className="px-3 py-2 text-right font-semibold text-gray-600">Media</th>
-                <th className="px-3 py-2 text-right font-semibold text-gray-600">Mediana</th>
-                <th className="px-3 py-2 text-right font-semibold text-gray-600">Desv. Est.</th>
-                <th className="px-3 py-2 text-right font-semibold text-gray-600">Mín</th>
-                <th className="px-3 py-2 text-right font-semibold text-gray-600">Máx</th>
-                <th className="px-3 py-2 text-right font-semibold text-gray-600">Q1</th>
-                <th className="px-3 py-2 text-right font-semibold text-gray-600">Q3</th>
+              <tr className="border-b border-cyan-900/50">
+                <th className="px-3 py-2 text-left font-semibold text-cyan-500 tracking-wider">COLUMN</th>
+                <th className="px-3 py-2 text-right font-semibold text-cyan-500 tracking-wider">MEAN</th>
+                <th className="px-3 py-2 text-right font-semibold text-cyan-500 tracking-wider">MEDIAN</th>
+                <th className="px-3 py-2 text-right font-semibold text-cyan-500 tracking-wider">STD DEV</th>
+                <th className="px-3 py-2 text-right font-semibold text-cyan-500 tracking-wider">MIN</th>
+                <th className="px-3 py-2 text-right font-semibold text-cyan-500 tracking-wider">MAX</th>
+                <th className="px-3 py-2 text-right font-semibold text-cyan-500 tracking-wider">Q1</th>
+                <th className="px-3 py-2 text-right font-semibold text-cyan-500 tracking-wider">Q3</th>
               </tr>
             </thead>
             <tbody>
               {selectedColumns.map((col) => {
                 const s = stats[col];
                 return (
-                  <tr key={col} className="border-t border-gray-100 hover:bg-gray-50">
-                    <td className="px-3 py-2 font-medium text-gray-800">{col}</td>
-                    <td className="px-3 py-2 text-right text-gray-600">{s.mean.toFixed(2)}</td>
-                    <td className="px-3 py-2 text-right text-gray-600">{s.median.toFixed(2)}</td>
-                    <td className="px-3 py-2 text-right text-gray-600">{s.stdDev.toFixed(2)}</td>
-                    <td className="px-3 py-2 text-right text-gray-600">{s.min.toFixed(2)}</td>
-                    <td className="px-3 py-2 text-right text-gray-600">{s.max.toFixed(2)}</td>
-                    <td className="px-3 py-2 text-right text-gray-600">{s.q1.toFixed(2)}</td>
-                    <td className="px-3 py-2 text-right text-gray-600">{s.q3.toFixed(2)}</td>
+                  <tr key={col} className="border-t border-cyan-900/20 hover:bg-cyan-500/5 transition-colors">
+                    <td className="px-3 py-2 font-medium text-neon-cyan">{col}</td>
+                    <td className="px-3 py-2 text-right text-cyan-300">{s.mean.toFixed(2)}</td>
+                    <td className="px-3 py-2 text-right text-cyan-300">{s.median.toFixed(2)}</td>
+                    <td className="px-3 py-2 text-right text-cyan-300">{s.stdDev.toFixed(2)}</td>
+                    <td className="px-3 py-2 text-right text-cyan-300">{s.min.toFixed(2)}</td>
+                    <td className="px-3 py-2 text-right text-cyan-300">{s.max.toFixed(2)}</td>
+                    <td className="px-3 py-2 text-right text-cyan-300">{s.q1.toFixed(2)}</td>
+                    <td className="px-3 py-2 text-right text-cyan-300">{s.q3.toFixed(2)}</td>
                   </tr>
                 );
               })}
@@ -85,15 +87,15 @@ export default function AnalyzePhase({ data, selectedColumns, onAnalysisComplete
       </div>
 
       {/* Outliers */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-        <h3 className="font-semibold text-gray-700 mb-3 text-sm">
-          ⚠️ Outliers detectados (método IQR)
-          <span className="ml-2 bg-amber-100 text-amber-700 text-xs px-2 py-0.5 rounded-full">
-            {totalOutliers} total
+      <div className="glass-card rounded-sm p-5">
+        <h3 className="font-mono font-semibold text-cyan-400 mb-3 text-sm tracking-widest">
+          ◈ OUTLIERS DETECTED (IQR METHOD)
+          <span className="ml-2 border border-amber-500/50 text-amber-400 text-xs px-2 py-0.5 rounded-sm bg-amber-500/10 font-mono">
+            {totalOutliers} TOTAL
           </span>
         </h3>
         {totalOutliers === 0 ? (
-          <p className="text-sm text-green-600">✅ No se detectaron outliers en las columnas seleccionadas.</p>
+          <p className="text-sm text-neon-green font-mono tracking-wider">◆ NO OUTLIERS DETECTED IN SELECTED COLUMNS.</p>
         ) : (
           <div className="space-y-2">
             {selectedColumns.map((col) => {
@@ -101,13 +103,13 @@ export default function AnalyzePhase({ data, selectedColumns, onAnalysisComplete
               if (!outs || outs.length === 0) return null;
               return (
                 <div key={col} className="flex flex-wrap gap-1 items-center">
-                  <span className="text-xs font-medium text-gray-700 w-28 shrink-0">{col}:</span>
+                  <span className="text-xs font-mono font-medium text-cyan-400 w-28 shrink-0 tracking-wider">{col}:</span>
                   {outs.map((idx) => (
                     <span
                       key={idx}
-                      className="bg-amber-100 text-amber-700 text-xs px-2 py-0.5 rounded-full border border-amber-200"
+                      className="border border-amber-500/40 text-amber-400 text-xs px-2 py-0.5 rounded-sm bg-amber-500/10 font-mono"
                     >
-                      fila {idx + 1}
+                      row {idx + 1}
                     </span>
                   ))}
                 </div>
@@ -118,18 +120,18 @@ export default function AnalyzePhase({ data, selectedColumns, onAnalysisComplete
       </div>
 
       {/* Correlation matrix */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-        <h3 className="font-semibold text-gray-700 mb-1 text-sm">🔗 Matriz de correlación (Pearson)</h3>
-        <p className="text-xs text-gray-400 mb-3">
-          Verde = correlación positiva · Rojo = correlación negativa · Intensidad proporcional a la magnitud
+      <div className="glass-card rounded-sm p-5">
+        <h3 className="font-mono font-semibold text-cyan-400 mb-1 text-sm tracking-widest">◈ CORRELATION MATRIX (PEARSON)</h3>
+        <p className="text-xs text-cyan-700 mb-3 font-mono tracking-wider">
+          GREEN = POSITIVE CORRELATION · RED = NEGATIVE CORRELATION · INTENSITY PROPORTIONAL TO MAGNITUDE
         </p>
         <div className="overflow-x-auto">
-          <table className="text-xs border-collapse">
+          <table className="text-xs border-collapse font-mono">
             <thead>
               <tr>
-                <th className="p-2 bg-gray-50 border border-gray-200"></th>
+                <th className="p-2 border border-cyan-900/40 bg-dark-bg/60"></th>
                 {selectedColumns.map((col) => (
-                  <th key={col} className="p-2 bg-gray-50 border border-gray-200 font-semibold text-gray-600 max-w-20 truncate">
+                  <th key={col} className="p-2 border border-cyan-900/40 bg-dark-bg/60 font-semibold text-cyan-500 max-w-20 truncate tracking-wider">
                     {col}
                   </th>
                 ))}
@@ -138,7 +140,7 @@ export default function AnalyzePhase({ data, selectedColumns, onAnalysisComplete
             <tbody>
               {selectedColumns.map((rowCol, i) => (
                 <tr key={rowCol}>
-                  <td className="p-2 bg-gray-50 border border-gray-200 font-semibold text-gray-600">
+                  <td className="p-2 border border-cyan-900/40 bg-dark-bg/60 font-semibold text-cyan-500 tracking-wider">
                     {rowCol}
                   </td>
                   {selectedColumns.map((_, j) => {
@@ -146,7 +148,7 @@ export default function AnalyzePhase({ data, selectedColumns, onAnalysisComplete
                     return (
                       <td
                         key={j}
-                        className={`p-2 border border-gray-200 text-center ${correlationColor(val)}`}
+                        className={`p-2 border text-center ${correlationColor(val)}`}
                       >
                         {val.toFixed(2)}
                       </td>
@@ -162,9 +164,9 @@ export default function AnalyzePhase({ data, selectedColumns, onAnalysisComplete
       <div className="flex justify-end">
         <button
           onClick={handleNext}
-          className="px-6 py-3 rounded-xl font-semibold text-sm bg-blue-600 text-white hover:bg-blue-700 shadow-md hover:shadow-lg transition-all duration-200"
+          className="px-6 py-3 rounded-sm font-mono font-semibold text-sm bg-gradient-to-r from-cyan-500 to-electric-blue text-black hover:shadow-[0_0_15px_#00FFFF] shadow-md transition-all duration-200 tracking-widest"
         >
-          Continuar a Construcción →
+          CONTINUE TO CONSTRUCTION →
         </button>
       </div>
     </div>
