@@ -253,6 +253,107 @@ export function computeElbow(data, columns, kMin = 2, kMax = 8) {
 }
 
 /**
+ * Generate automatic clinical interpretations for each cluster.
+ * @param {object[]} data
+ * @param {string[]} columns
+ * @param {number[]} clusterAssignments
+ * @returns {Array<{ clusterId: number, size: number, means: object, levels: object, findings: string[], label: string, riskLevel: string }>}
+ */
+export function interpretClusters(data, columns, clusterAssignments) {
+  if (!data || !columns || !clusterAssignments || data.length === 0 || columns.length === 0) return [];
+
+  const k = Math.max(...clusterAssignments) + 1;
+
+  // Global means per column
+  const globalMeans = {};
+  columns.forEach((col) => {
+    const vals = data.map((row) => Number(row[col])).filter((v) => !isNaN(v));
+    globalMeans[col] = vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+  });
+
+  return Array.from({ length: k }, (_, ci) => {
+    const rows = data.filter((_, i) => clusterAssignments[i] === ci);
+    const size = rows.length;
+
+    // Cluster means
+    const means = {};
+    columns.forEach((col) => {
+      const vals = rows.map((r) => Number(r[col])).filter((v) => !isNaN(v));
+      means[col] = vals.length > 0 ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+    });
+
+    // Classify levels
+    const levels = {};
+    columns.forEach((col) => {
+      const gm = globalMeans[col];
+      const cm = means[col];
+      if (gm === 0) {
+        levels[col] = 'NORMAL';
+      } else if (cm > gm * 1.15) {
+        levels[col] = 'ALTO';
+      } else if (cm < gm * 0.85) {
+        levels[col] = 'BAJO';
+      } else {
+        levels[col] = 'NORMAL';
+      }
+    });
+
+    // Clinical rules (case-insensitive partial match)
+    const findings = [];
+    columns.forEach((col) => {
+      const c = col.toLowerCase();
+      const level = levels[col];
+
+      if ((c.includes('hemoglobin') || c.includes('hemoglobina')) && level === 'BAJO') {
+        findings.push('Posible anemia');
+      } else if ((c.includes('hemoglobin') || c.includes('hemoglobina')) && level === 'ALTO') {
+        findings.push('Policitemia o hemoconcentración');
+      } else if ((c.includes('glucose') || c.includes('glucosa')) && level === 'ALTO') {
+        findings.push('Hiperglucemia — riesgo diabético');
+      } else if ((c.includes('glucose') || c.includes('glucosa')) && level === 'BAJO') {
+        findings.push('Hipoglucemia');
+      } else if ((c.includes('creatinine') || c.includes('creatinina')) && level === 'ALTO') {
+        findings.push('Función renal comprometida');
+      } else if ((c.includes('white_blood_cells') || c.includes('leucocitos')) && level === 'ALTO') {
+        findings.push('Leucocitosis — posible proceso infeccioso');
+      } else if ((c.includes('white_blood_cells') || c.includes('leucocitos')) && level === 'BAJO') {
+        findings.push('Leucopenia — riesgo inmunológico');
+      } else if ((c.includes('platelets') || c.includes('plaquetas')) && level === 'BAJO') {
+        findings.push('Trombocitopenia — riesgo hemorrágico');
+      } else if ((c.includes('platelets') || c.includes('plaquetas')) && level === 'ALTO') {
+        findings.push('Trombocitosis');
+      } else if ((c.includes('cholesterol') || c.includes('colesterol')) && level === 'ALTO') {
+        findings.push('Hipercolesterolemia — riesgo cardiovascular');
+      } else if ((c.includes('hematocrit') || c.includes('hematocrito')) && level === 'BAJO') {
+        findings.push('Hematocrito reducido');
+      }
+    });
+
+    // Build label
+    let label;
+    if (findings.length === 0) {
+      label = 'Perfil dentro de rangos normales';
+    } else if (findings.length === 1) {
+      label = findings[0];
+    } else {
+      label = 'Perfil mixto: ' + findings.join(' · ');
+    }
+
+    // Risk level
+    let riskLevel;
+    if (findings.length >= 2) {
+      riskLevel = 'ALTO';
+    } else if (findings.length === 1) {
+      riskLevel = 'MEDIO';
+    } else {
+      riskLevel = 'NORMAL';
+    }
+
+    return { clusterId: ci, size, means, levels, findings, label, riskLevel };
+  });
+}
+
+/**
  * Compute average silhouette coefficient for k values from kMin to kMax using z-score scaling.
  * @param {object[]} data
  * @param {string[]} columns

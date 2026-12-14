@@ -15,7 +15,7 @@ import {
   ReferenceLine,
   ResponsiveContainer,
 } from 'recharts';
-import { runKMeans, computeElbow, computeSilhouette } from '../utils/clustering';
+import { runKMeans, computeElbow, computeSilhouette, interpretClusters } from '../utils/clustering';
 
 const CLUSTER_COLORS = ['#0EA5E9', '#38BDF8', '#0284C7', '#FF6B35', '#BF5FFF', '#FF2D78', '#00E5FF', '#FFEB3B'];
 
@@ -121,6 +121,11 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
   }, [clusterStats, data]);
 
   const correlations = analysisResults?.correlations || [];
+
+  const interpretations = useMemo(
+    () => interpretClusters(data, selectedColumns, clusters),
+    [data, selectedColumns, clusters]
+  );
 
   const elbowData = useMemo(() => {
     if (!data || selectedColumns.length < 2) return null;
@@ -262,6 +267,107 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
             );
           })()}
         </>
+      )}
+
+      {/* ── Clinical Interpretation Section ── */}
+      {interpretations.length > 0 && (
+        <div className="glass-card glass-card-hover rounded-sm p-5 shadow-card animate-fade-in">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-sky-400 text-base">🧬</span>
+            <h3 className="font-mono font-semibold text-sky-400 text-sm tracking-widest">INTERPRETACIÓN CLÍNICA DE CLUSTERS</h3>
+          </div>
+          <div className="w-full h-px bg-gradient-to-r from-sky-500/40 to-transparent mb-4" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {interpretations.map((interp) => {
+              const riskBadge =
+                interp.riskLevel === 'ALTO'
+                  ? 'bg-red-900/40 text-red-300 border border-red-500/40'
+                  : interp.riskLevel === 'MEDIO'
+                  ? 'bg-amber-900/40 text-amber-300 border border-amber-500/40'
+                  : 'bg-emerald-900/40 text-emerald-300 border border-emerald-500/40';
+
+              const riskIcon =
+                interp.riskLevel === 'ALTO' ? (
+                  <span className="text-red-400 text-lg">⚠</span>
+                ) : interp.riskLevel === 'MEDIO' ? (
+                  <span className="text-amber-400 text-lg">⚡</span>
+                ) : (
+                  <span className="text-emerald-400 text-lg">✓</span>
+                );
+
+              return (
+                <div
+                  key={interp.clusterId}
+                  className="bg-gray-900/60 border border-sky-800/40 rounded-xl p-4"
+                >
+                  {/* Header */}
+                  <div className="flex items-center gap-2 mb-3 flex-wrap">
+                    <span className="font-mono font-bold text-sky-300 text-sm">
+                      Cluster {interp.clusterId + 1}
+                    </span>
+                    <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-sky-900/40 border border-sky-500/40 text-sky-300">
+                      {interp.size} pacientes
+                    </span>
+                    <span className={`text-xs font-mono px-2 py-0.5 rounded-full ${riskBadge}`}>
+                      Riesgo {interp.riskLevel}
+                    </span>
+                    <span className="ml-auto">{riskIcon}</span>
+                  </div>
+
+                  {/* Clinical label */}
+                  <p className="text-sky-200 text-xs font-mono mb-3 leading-relaxed">{interp.label}</p>
+
+                  {/* Means table */}
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs font-mono border-collapse">
+                      <thead>
+                        <tr className="border-b border-sky-900/40">
+                          <th className="py-1 px-2 text-left text-sky-500 tracking-wider">Variable</th>
+                          <th className="py-1 px-2 text-right text-sky-500 tracking-wider">Media cluster</th>
+                          <th className="py-1 px-2 text-right text-sky-500 tracking-wider">Media global</th>
+                          <th className="py-1 px-2 text-center text-sky-500 tracking-wider">Nivel</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {selectedColumns.map((col) => {
+                          const level = interp.levels[col];
+                          const levelClass =
+                            level === 'ALTO'
+                              ? 'text-red-300'
+                              : level === 'BAJO'
+                              ? 'text-sky-300'
+                              : 'text-sky-500';
+                          // global mean is recomputed here for display
+                          const globalVals = data
+                            .map((r) => Number(r[col]))
+                            .filter((v) => !isNaN(v));
+                          const globalMean =
+                            globalVals.length > 0
+                              ? globalVals.reduce((a, b) => a + b, 0) / globalVals.length
+                              : 0;
+                          return (
+                            <tr key={col} className="border-t border-sky-900/20 hover:bg-sky-500/5">
+                              <td className="py-1 px-2 text-sky-400">{col}</td>
+                              <td className="py-1 px-2 text-right tabular-nums text-sky-200">
+                                {interp.means[col].toFixed(2)}
+                              </td>
+                              <td className="py-1 px-2 text-right tabular-nums text-sky-400/70">
+                                {globalMean.toFixed(2)}
+                              </td>
+                              <td className={`py-1 px-2 text-center font-semibold ${levelClass}`}>
+                                {level}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       )}
 
       {/* K selector */}

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { exportToPDF, exportToTXT } from '../utils/exportReport';
+import { interpretClusters } from '../utils/clustering';
 
 function StatCard({ icon, label, value, valueClass }) {
   return (
@@ -17,6 +18,11 @@ function StatCard({ icon, label, value, valueClass }) {
 
 export default function ExecutePhase({ data, selectedColumns, objective, analysisResults, onReset }) {
   const { stats, outliers, correlations, clusters, centroids, k } = analysisResults || {};
+
+  const interpretations = useMemo(() => {
+    if (!analysisResults?.clusters || !data?.length || !selectedColumns?.length) return [];
+    return interpretClusters(data, selectedColumns, analysisResults.clusters);
+  }, [data, selectedColumns, analysisResults]);
 
   const totalOutliers = outliers
     ? Object.values(outliers).reduce((sum, arr) => sum + (arr ? arr.length : 0), 0)
@@ -261,6 +267,69 @@ export default function ExecutePhase({ data, selectedColumns, objective, analysi
       </div>
 
       {/* Execute recommendations */}
+      {interpretations.length > 0 && (
+        <div className="glass-card glass-card-hover rounded-sm p-5 border-l-2 border-sky-500 shadow-card animate-fade-in">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-sky-400 text-base">🧬</span>
+            <h3 className="font-mono font-semibold text-sky-400 text-sm tracking-widest">RESUMEN CLÍNICO POR CLUSTER</h3>
+          </div>
+          <div className="w-full h-px bg-gradient-to-r from-sky-500/40 to-transparent mb-4" />
+          <div className="overflow-x-auto mb-4">
+            <table className="w-full text-xs font-mono border-collapse">
+              <thead>
+                <tr className="border-b border-sky-900/40">
+                  <th className="py-2 px-3 text-left text-sky-500 tracking-wider">Cluster</th>
+                  <th className="py-2 px-3 text-left text-sky-500 tracking-wider">Perfil clínico</th>
+                  <th className="py-2 px-3 text-right text-sky-500 tracking-wider">Pacientes</th>
+                  <th className="py-2 px-3 text-center text-sky-500 tracking-wider">Riesgo</th>
+                </tr>
+              </thead>
+              <tbody>
+                {interpretations.map((interp) => {
+                  const riskClass =
+                    interp.riskLevel === 'ALTO'
+                      ? 'text-red-300'
+                      : interp.riskLevel === 'MEDIO'
+                      ? 'text-amber-300'
+                      : 'text-emerald-300';
+                  return (
+                    <tr key={interp.clusterId} className="border-t border-sky-900/20 hover:bg-sky-500/5">
+                      <td className="py-2 px-3 text-sky-300 font-semibold">Cluster {interp.clusterId + 1}</td>
+                      <td className="py-2 px-3 text-sky-200">{interp.label}</td>
+                      <td className="py-2 px-3 text-right tabular-nums text-sky-400">{interp.size}</td>
+                      <td className={`py-2 px-3 text-center font-bold ${riskClass}`}>{interp.riskLevel}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {/* Conclusion paragraph */}
+          {(() => {
+            const total = interpretations.length;
+            const alto = interpretations.filter((i) => i.riskLevel === 'ALTO').length;
+            const medio = interpretations.filter((i) => i.riskLevel === 'MEDIO').length;
+            const normal = interpretations.filter((i) => i.riskLevel === 'NORMAL').length;
+            if (alto === 0 && medio === 0) {
+              return (
+                <p className="text-sm font-mono text-emerald-300">
+                  ✓ Todos los grupos se encuentran dentro de rangos clínicos normales.
+                </p>
+              );
+            }
+            return (
+              <p className="text-sm font-mono text-sky-200">
+                El análisis identificó <span className="text-sky-400 font-semibold">{total}</span> grupos clínicos.{' '}
+                <span className="text-red-300 font-semibold">{alto}</span> {alto === 1 ? 'grupo presenta' : 'grupos presentan'} perfil de riesgo alto,{' '}
+                <span className="text-amber-300 font-semibold">{medio}</span> perfil intermedio y{' '}
+                <span className="text-emerald-300 font-semibold">{normal}</span> dentro de rangos normales.
+                Se recomienda revisión prioritaria de los pacientes en clusters de riesgo alto.
+              </p>
+            );
+          })()}
+        </div>
+      )}
+
       <div className="glass-card glass-card-hover rounded-sm p-5 border-l-2 border-amber-500 shadow-card animate-fade-in stagger-5">
         <div className="flex items-center gap-2 mb-2">
           <span className="border border-amber-500/60 text-amber-400 text-xs font-semibold px-2 py-1 rounded-sm" style={{ boxShadow: '0 0 6px #F59E0B60' }}>E</span>

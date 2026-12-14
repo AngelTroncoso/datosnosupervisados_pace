@@ -1,0 +1,14 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "criterion": "8 — AnalyzePhase clinical badge labels",
+      "file": "src/components/AnalyzePhase.jsx",
+      "location": "OutlierBadge function (~line 61–77)",
+      "issue": "The required badge label \"Valor atípico\" is absent. OutlierBadge renders \"{pct.toFixed(1)}% outliers\" — the word \"outliers\" is English and the string \"Valor atípico\" does not appear anywhere in the file. The other three required labels (Alta variabilidad, Distribución asimétrica, Correlación redundante) are present.",
+      "consequence": "The outlier ratio badge in the descriptive statistics table shows English text instead of the required clinical Spanish label.",
+      "correction": "Change the OutlierBadge rendered text from `{pct.toFixed(1)}% outliers` to include \"Valor atípico\" — for example: `{pct.toFixed(1)}% Valor atípico`."
+    }
+  ],
+  "reviewDoc": "c:\\Users\\angel\\OneDrive\\Escritorio\\amplify\\.agents\\tasks\\clinpace\\review.md"
+}
