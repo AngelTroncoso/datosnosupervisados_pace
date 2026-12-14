@@ -77,6 +77,7 @@ export default function ExecutePhase({ data, selectedColumns, objective, analysi
       correlations,
       clusters,
       centroids,
+      interpretations,
     });
   };
 
@@ -374,8 +375,9 @@ export default function ExecutePhase({ data, selectedColumns, objective, analysi
         <div className="flex flex-wrap gap-3">
           <button
             onClick={handleExportPDF}
+            disabled={!analysisResults}
             className="btn-primary"
-            style={{ background: 'linear-gradient(135deg, #EF4444, #DC2626)' }}
+            style={{background: 'linear-gradient(135deg, #EF4444, #DC2626)', opacity: analysisResults ? 1 : 0.5, cursor: analysisResults ? 'pointer' : 'not-allowed'}}
           >
             ◈ EXPORTAR PDF
           </button>
