@@ -71,7 +71,7 @@ function OutlierBadge({ count, total }) {
           : 'bg-sky-500/10 text-sky-400 border-sky-500/30'
       }`}
     >
-      {pct.toFixed(1)}% outliers
+      Valor atípico ({pct.toFixed(1)}%)
     </span>
   );
 }
