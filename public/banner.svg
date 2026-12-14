@@ -1,0 +1,137 @@
+<svg width="1200" height="400" viewBox="0 0 1200 400" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <defs>
+    <!-- Background gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f172a;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#1e293b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0f172a;stop-opacity:1" />
+    </linearGradient>
+    <!-- Accent gradient blue -->
+    <linearGradient id="accentBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#06b6d4;stop-opacity:1" />
+    </linearGradient>
+    <!-- Accent gradient green -->
+    <linearGradient id="accentGreen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#10b981;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#06b6d4;stop-opacity:1" />
+    </linearGradient>
+    <!-- Glow filter -->
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="400" fill="url(#bgGrad)" rx="12"/>
+
+  <!-- Subtle grid pattern -->
+  <g opacity="0.04">
+    <line x1="0" y1="50" x2="1200" y2="50" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="0" y1="100" x2="1200" y2="100" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="0" y1="150" x2="1200" y2="150" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="0" y1="200" x2="1200" y2="200" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="0" y1="250" x2="1200" y2="250" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="0" y1="300" x2="1200" y2="300" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="0" y1="350" x2="1200" y2="350" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="100" y1="0" x2="100" y2="400" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="200" y1="0" x2="200" y2="400" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="300" y1="0" x2="300" y2="400" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="400" y1="0" x2="400" y2="400" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="500" y1="0" x2="500" y2="400" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="600" y1="0" x2="600" y2="400" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="700" y1="0" x2="700" y2="400" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="800" y1="0" x2="800" y2="400" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="900" y1="0" x2="900" y2="400" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="1000" y1="0" x2="1000" y2="400" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="1100" y1="0" x2="1100" y2="400" stroke="#94a3b8" stroke-width="1"/>
+  </g>
+
+  <!-- Decorative chart bars (right side) -->
+  <g opacity="0.18" transform="translate(820, 60)">
+    <rect x="0"   y="200" width="28" height="100" fill="#3b82f6" rx="4"/>
+    <rect x="40"  y="140" width="28" height="160" fill="#06b6d4" rx="4"/>
+    <rect x="80"  y="100" width="28" height="200" fill="#10b981" rx="4"/>
+    <rect x="120" y="160" width="28" height="140" fill="#3b82f6" rx="4"/>
+    <rect x="160" y="80"  width="28" height="220" fill="#06b6d4" rx="4"/>
+    <rect x="200" y="120" width="28" height="180" fill="#10b981" rx="4"/>
+    <rect x="240" y="60"  width="28" height="240" fill="#3b82f6" rx="4"/>
+    <rect x="280" y="100" width="28" height="200" fill="#06b6d4" rx="4"/>
+    <rect x="320" y="140" width="28" height="160" fill="#10b981" rx="4"/>
+  </g>
+
+  <!-- Decorative ECG / line chart -->
+  <g opacity="0.15" filter="url(#glow)">
+    <polyline
+      points="820,280 860,280 880,220 900,320 920,180 940,320 960,240 1000,240 1020,180 1060,300 1080,220 1100,300 1130,250 1200,250"
+      fill="none" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Glowing circle accent (top-right) -->
+  <circle cx="1100" cy="80" r="120" fill="none" stroke="#3b82f6" stroke-width="1" opacity="0.08"/>
+  <circle cx="1100" cy="80" r="80"  fill="none" stroke="#06b6d4" stroke-width="1" opacity="0.1"/>
+  <circle cx="1100" cy="80" r="40"  fill="#3b82f6" opacity="0.05"/>
+
+  <!-- Left accent bar -->
+  <rect x="60" y="80" width="4" height="240" rx="2" fill="url(#accentBlue)" filter="url(#glow)"/>
+
+  <!-- Main title -->
+  <text x="90" y="155" font-family="'Segoe UI', system-ui, sans-serif" font-size="72" font-weight="800" fill="#f8fafc" letter-spacing="-2" filter="url(#softGlow)">ClinPACE</text>
+
+  <!-- Subtitle -->
+  <text x="92" y="200" font-family="'Segoe UI', system-ui, sans-serif" font-size="22" font-weight="400" fill="#94a3b8" letter-spacing="1">Plataforma de Análisis Clínico Estadístico</text>
+
+  <!-- Divider line -->
+  <line x1="90" y1="220" x2="680" y2="220" stroke="url(#accentBlue)" stroke-width="1" opacity="0.4"/>
+
+  <!-- PACE phases pills -->
+  <!-- P -->
+  <rect x="90"  y="238" width="118" height="36" rx="18" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="104" y="262" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="700" fill="#60a5fa">P</text>
+  <text x="120" y="262" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" fill="#93c5fd">Plan</text>
+  <!-- A -->
+  <rect x="220" y="238" width="140" height="36" rx="18" fill="#164e3a" stroke="#10b981" stroke-width="1.5"/>
+  <text x="234" y="262" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="700" fill="#34d399">A</text>
+  <text x="250" y="262" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" fill="#6ee7b7">Analyze</text>
+  <!-- C -->
+  <rect x="372" y="238" width="162" height="36" rx="18" fill="#1e3a5f" stroke="#06b6d4" stroke-width="1.5"/>
+  <text x="386" y="262" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="700" fill="#22d3ee">C</text>
+  <text x="402" y="262" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" fill="#67e8f9">Construct</text>
+  <!-- E -->
+  <rect x="546" y="238" width="142" height="36" rx="18" fill="#2d1b4e" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="560" y="262" font-family="'Segoe UI', system-ui, sans-serif" font-size="14" font-weight="700" fill="#c084fc">E</text>
+  <text x="576" y="262" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" fill="#d8b4fe">Execute</text>
+
+  <!-- Tech stack tags -->
+  <g transform="translate(90, 300)">
+    <!-- React -->
+    <rect x="0" y="0" width="80" height="28" rx="6" fill="#0ea5e9" opacity="0.15" stroke="#0ea5e9" stroke-width="1"/>
+    <text x="40" y="19" font-family="'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#7dd3fc" text-anchor="middle">React 18</text>
+    <!-- Tailwind -->
+    <rect x="92" y="0" width="104" height="28" rx="6" fill="#06b6d4" opacity="0.15" stroke="#06b6d4" stroke-width="1"/>
+    <text x="144" y="19" font-family="'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#67e8f9" text-anchor="middle">Tailwind CSS</text>
+    <!-- Recharts -->
+    <rect x="208" y="0" width="94" height="28" rx="6" fill="#10b981" opacity="0.15" stroke="#10b981" stroke-width="1"/>
+    <text x="255" y="19" font-family="'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#6ee7b7" text-anchor="middle">Recharts</text>
+    <!-- Vercel -->
+    <rect x="314" y="0" width="80" height="28" rx="6" fill="#f8fafc" opacity="0.08" stroke="#94a3b8" stroke-width="1"/>
+    <text x="354" y="19" font-family="'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#cbd5e1" text-anchor="middle">Vercel</text>
+  </g>
+
+  <!-- Bottom tagline -->
+  <text x="90" y="370" font-family="'Segoe UI', system-ui, sans-serif" font-size="13" fill="#475569">Análisis estadístico · Visualización de datos clínicos · Detección de outliers · Clustering · Reportes PDF</text>
+
+  <!-- Bottom right branding -->
+  <text x="1140" y="380" font-family="'Segoe UI', system-ui, sans-serif" font-size="11" fill="#334155" text-anchor="end">v1.0.0 · MIT License</text>
+</svg>
