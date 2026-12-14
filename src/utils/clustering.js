@@ -349,7 +349,15 @@ export function interpretClusters(data, columns, clusterAssignments) {
       riskLevel = 'NORMAL';
     }
 
-    return { clusterId: ci, size, means, levels, findings, label, riskLevel };
+    // Build a variables array for PDF rendering (Section 5)
+    const variables = columns.map((col) => ({
+      name: col,
+      clusterMean: means[col],
+      globalMean: globalMeans[col],
+      level: levels[col],
+    }));
+
+    return { clusterId: ci, size, means, levels, findings, label, riskLevel, variables };
   });
 }
 
