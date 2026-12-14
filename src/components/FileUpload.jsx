@@ -1,6 +1,43 @@
 import React, { useState, useRef } from 'react';
 import { parseFile } from '../utils/parseFile';
 
+function UploadIcon({ className }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      strokeWidth={1.5}
+      stroke="currentColor"
+      className={className}
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+    </svg>
+  );
+}
+
+function CheckmarkIcon() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      strokeWidth={2}
+      stroke="currentColor"
+      className="w-6 h-6"
+      style={{ animation: 'checkPop 0.4s cubic-bezier(0.68,-0.55,0.27,1.55) forwards' }}
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+  );
+}
+
+function estimateSize(rowCount) {
+  if (rowCount < 1000) return `~${rowCount} rows`;
+  if (rowCount < 1000000) return `~${(rowCount / 1000).toFixed(1)}K rows`;
+  return `~${(rowCount / 1000000).toFixed(2)}M rows`;
+}
+
 export default function FileUpload({ onDataLoaded }) {
   const [isDragging, setIsDragging] = useState(false);
   const [fileName, setFileName] = useState('');
@@ -49,25 +86,39 @@ export default function FileUpload({ onDataLoaded }) {
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
-        className={`border-2 border-dashed rounded-sm p-8 text-center transition-all duration-200 ${
+        className={`border-2 border-dashed rounded-sm p-12 min-h-48 text-center transition-all duration-200 grid-pattern ${
           isDragging
             ? 'border-neon-cyan bg-cyan-500/10 scale-105 glow-cyan'
             : 'border-cyan-500 bg-dark-card hover:border-neon-cyan hover:bg-cyan-500/5 animate-pulse-cyan'
         }`}
       >
-        <div className="text-4xl mb-3 text-neon-cyan">◈</div>
-        <p className="text-cyan-300 mb-2 font-mono tracking-wider text-sm">
+        {/* Upload icon with bounce on hover */}
+        <div className="flex justify-center mb-4 upload-icon-hover cursor-pointer" onClick={() => inputRef.current?.click()}>
+          <UploadIcon className="w-10 h-10 text-neon-cyan" />
+        </div>
+
+        <p className="text-cyan-300 mb-4 font-mono tracking-wider text-sm">
           DRAG FILE HERE OR
         </p>
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="bg-gradient-to-r from-cyan-500 to-electric-blue text-black px-5 py-2 rounded-sm font-mono font-semibold text-sm hover:shadow-[0_0_15px_#00FFFF] transition-all duration-200 disabled:opacity-50 tracking-widest"
-          disabled={loading}
-        >
-          {loading ? '[ PROCESSING... ]' : '[ SELECT FILE ]'}
-        </button>
-        <p className="text-xs text-cyan-700 mt-3 font-mono tracking-wider">SUPPORTED: .CSV · .XLSX · .XLS</p>
+
+        {/* Loading skeleton progress */}
+        {loading ? (
+          <div className="mx-auto max-w-xs">
+            <div className="skeleton h-10 w-full mb-2" />
+            <p className="text-xs text-cyan-600 font-mono tracking-wider">PROCESSING...</p>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            className="btn-primary mx-auto"
+            disabled={loading}
+          >
+            [ SELECT FILE ]
+          </button>
+        )}
+
+        <p className="text-xs text-cyan-700 mt-4 font-mono tracking-wider">SUPPORTED: .CSV · .XLSX · .XLS</p>
         <input
           ref={inputRef}
           type="file"
@@ -84,11 +135,15 @@ export default function FileUpload({ onDataLoaded }) {
       )}
 
       {fileName && !error && (
-        <div className="mt-3 p-3 border border-neon-green/40 rounded-sm flex items-center gap-2 bg-neon-green/5">
-          <span className="text-neon-green text-lg">◆</span>
+        <div className="mt-3 p-3 border border-neon-green/40 rounded-sm flex items-center gap-3 bg-neon-green/5">
+          <span className="text-neon-green">
+            <CheckmarkIcon />
+          </span>
           <div>
             <p className="text-neon-green font-mono font-semibold text-sm">{fileName}</p>
-            <p className="text-neon-green/70 text-xs font-mono">{rowCount} ROWS LOADED SUCCESSFULLY</p>
+            <p className="text-neon-green/70 text-xs font-mono">
+              {estimateSize(rowCount)} LOADED SUCCESSFULLY
+            </p>
           </div>
         </div>
       )}
