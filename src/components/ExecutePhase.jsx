@@ -4,10 +4,10 @@ import { exportToPDF, exportToTXT } from '../utils/exportReport';
 function StatCard({ icon, label, value, valueClass }) {
   return (
     <div className="glass-card glass-card-hover rounded-sm p-4 shadow-card flex items-center gap-4">
-      <div className="text-neon-cyan text-2xl select-none">{icon}</div>
+      <div className="text-sky-400 text-2xl select-none">{icon}</div>
       <div>
-        <p className="text-xs font-mono text-cyan-600 tracking-widest">{label}</p>
-        <p className={`text-xl font-orbitron font-bold tabular-nums ${valueClass || 'text-neon-cyan'}`}>
+        <p className="text-xs font-mono text-sky-600 tracking-widest">{label}</p>
+        <p className={`text-xl font-semibold tabular-nums ${valueClass || 'text-sky-400'}`}>
           {value}
         </p>
       </div>
@@ -50,16 +50,16 @@ export default function ExecutePhase({ data, selectedColumns, objective, analysi
   // Insights
   const insights = [];
   if (totalOutliers > (data?.length || 0) * 0.1) {
-    insights.push({ type: 'warn', text: `HIGH OUTLIER RATIO (>10%) — data cleaning recommended` });
+    insights.push({ type: 'warn', text: `RATIO DE VALORES ATÍPICOS ELEVADO (>10%) — se recomienda limpieza de datos` });
   }
   if (topCorrelations.length > 0) {
-    insights.push({ type: 'warn', text: `CORRELATED VARIABLES DETECTED — consider dimensionality reduction` });
+    insights.push({ type: 'warn', text: `VARIABLES CORRELACIONADAS DETECTADAS — considere reducción de dimensionalidad` });
   }
   if (hasClusterImbalance) {
-    insights.push({ type: 'warn', text: `CLUSTER IMBALANCE — review K parameter` });
+    insights.push({ type: 'warn', text: `DESBALANCE DE CLUSTERS — revise el parámetro K` });
   }
   if (insights.length === 0) {
-    insights.push({ type: 'ok', text: `✓ No critical data quality issues detected` });
+    insights.push({ type: 'ok', text: `✓ No se detectaron problemas críticos de calidad de datos` });
   }
 
   const handleExportPDF = () => {
@@ -88,63 +88,80 @@ export default function ExecutePhase({ data, selectedColumns, objective, analysi
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'reporte-pace.txt';
+    a.download = 'reporte-clinpace.txt';
     a.click();
     URL.revokeObjectURL(url);
   };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-fade-in">
+      {/* Results header image */}
+      <div className="relative rounded-xl overflow-hidden mb-6" style={{ height: '120px' }}>
+        <img
+          src="https://images.unsplash.com/photo-1582719471384-894fbb16e074?w=800&q=80"
+          alt="Pantalla de resultados de análisis de laboratorio"
+          loading="lazy"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0" style={{ background: 'linear-gradient(to right, rgba(10,15,30,0.88), rgba(2,132,199,0.5))' }} />
+        <div className="relative z-10 flex items-center h-full px-6">
+          <div>
+            <h3 className="text-white font-semibold text-lg">Resultados e Informe Clínico</h3>
+            <p className="text-sky-300 text-sm">Resultados del análisis estadístico PACE</p>
+          </div>
+        </div>
+      </div>
+
       <div>
-        <h2 className="text-2xl font-orbitron font-bold text-neon-cyan mb-1 tracking-wider">
-          ▸ PHASE: EXECUTE
+        <h2 className="text-2xl font-semibold text-sky-400 mb-1 tracking-wider">
+          ▸ FASE: EJECUCIÓN
         </h2>
-        <p className="text-cyan-500/70 text-sm font-mono tracking-wider">
-          FULL ANALYSIS SUMMARY · RECOMMENDATIONS · GOOGLE PACE METHODOLOGY
+        <p className="text-sky-500/70 text-sm font-mono tracking-wider">
+          RESUMEN DEL ANÁLISIS · RECOMENDACIONES · METODOLOGÍA PACE
         </p>
       </div>
 
       {/* ── DATA QUALITY DASHBOARD ── */}
       <div className="glass-card rounded-sm p-5 shadow-card animate-fade-in stagger-1">
         <div className="flex items-center gap-2 mb-3">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-neon-cyan">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-sky-400">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
           </svg>
-          <h3 className="font-mono font-semibold text-cyan-400 text-sm tracking-widest">DATA QUALITY DASHBOARD</h3>
+          <h3 className="font-mono font-semibold text-sky-400 text-sm tracking-widest">PANEL DE CALIDAD DE DATOS</h3>
         </div>
-        <div className="w-full h-px bg-gradient-to-r from-neon-cyan/40 to-transparent mb-4" />
+        <div className="w-full h-px bg-gradient-to-r from-sky-500/40 to-transparent mb-4" />
 
         {/* Stat cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           <StatCard
             icon="◈"
-            label="RECORDS"
+            label="REGISTROS"
             value={(data?.length || 0).toLocaleString()}
-            valueClass="text-neon-cyan"
+            valueClass="text-sky-400"
           />
           <StatCard
             icon="▦"
-            label="COLUMNS ANALYZED"
+            label="COLUMNAS ANALIZADAS"
             value={selectedColumns?.length || 0}
-            valueClass="text-cyan-300"
+            valueClass="text-sky-300"
           />
           <StatCard
             icon="◉"
-            label="CLUSTERS FOUND"
+            label="CLUSTERS ENCONTRADOS"
             value={k || (centroids ? centroids.length : 0)}
-            valueClass="text-electric-blue"
+            valueClass="text-sky-500"
           />
           <StatCard
             icon="⚠"
-            label="OUTLIERS DETECTED"
+            label="VALORES ATÍPICOS"
             value={totalOutliers}
-            valueClass={totalOutliers > 0 ? 'text-amber-400' : 'text-neon-green'}
+            valueClass={totalOutliers > 0 ? 'text-amber-400' : 'text-sky-400'}
           />
         </div>
 
         {/* Insights panel */}
-        <div className="border border-cyan-900/40 rounded-sm p-3 bg-dark-bg/60">
-          <p className="text-xs font-mono text-cyan-600 tracking-widest mb-2">INSIGHTS</p>
+        <div className="border border-sky-900/40 rounded-sm p-3 bg-dark-bg/60">
+          <p className="text-xs font-mono text-sky-600 tracking-widest mb-2">HALLAZGOS</p>
           <div className="space-y-1.5">
             {insights.map((ins, i) => (
               <div
@@ -152,7 +169,7 @@ export default function ExecutePhase({ data, selectedColumns, objective, analysi
                 className={`flex items-start gap-2 text-xs font-mono px-2 py-1 rounded-sm border ${
                   ins.type === 'warn'
                     ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
-                    : 'border-neon-green/30 bg-neon-green/5 text-neon-green'
+                    : 'border-sky-500/30 bg-sky-500/5 text-sky-400'
                 }`}
               >
                 <span>{ins.type === 'warn' ? '⚠' : '◆'}</span>
@@ -164,66 +181,66 @@ export default function ExecutePhase({ data, selectedColumns, objective, analysi
       </div>
 
       {/* Plan summary */}
-      <div className="glass-card glass-card-hover rounded-sm p-5 border-l-2 border-neon-cyan shadow-card animate-fade-in stagger-2">
+      <div className="glass-card glass-card-hover rounded-sm p-5 border-l-2 border-sky-500 shadow-card animate-fade-in stagger-2">
         <div className="flex items-center gap-2 mb-2">
-          <span className="border border-neon-cyan/60 text-neon-cyan text-xs font-orbitron font-bold px-2 py-1 rounded-sm glow-cyan-sm">P</span>
-          <h3 className="font-orbitron font-semibold text-neon-cyan tracking-wider text-sm">PLAN — OBJECTIVE</h3>
+          <span className="border border-sky-500/60 text-sky-400 text-xs font-semibold px-2 py-1 rounded-sm glow-cyan-sm">P</span>
+          <h3 className="font-semibold text-sky-400 tracking-wider text-sm">PLAN — OBJETIVO</h3>
         </div>
-        <div className="w-full h-px bg-gradient-to-r from-neon-cyan/40 to-transparent mb-3" />
-        <p className="text-cyan-200 text-sm font-mono">{objective || 'NOT SPECIFIED'}</p>
-        <div className="mt-2 flex gap-4 text-xs text-cyan-500 font-mono tracking-wider">
-          <span>◈ {data?.length || 0} RECORDS LOADED</span>
-          <span>◈ {selectedColumns?.length || 0} COLUMNS ANALYZED</span>
+        <div className="w-full h-px bg-gradient-to-r from-sky-500/40 to-transparent mb-3" />
+        <p className="text-sky-200 text-sm font-mono">{objective || 'NO ESPECIFICADO'}</p>
+        <div className="mt-2 flex gap-4 text-xs text-sky-500 font-mono tracking-wider">
+          <span>◈ {data?.length || 0} REGISTROS CARGADOS</span>
+          <span>◈ {selectedColumns?.length || 0} COLUMNAS ANALIZADAS</span>
         </div>
       </div>
 
       {/* Analyze summary */}
-      <div className="glass-card glass-card-hover rounded-sm p-5 border-l-2 border-neon-green shadow-card animate-fade-in stagger-3">
+      <div className="glass-card glass-card-hover rounded-sm p-5 border-l-2 border-sky-400 shadow-card animate-fade-in stagger-3">
         <div className="flex items-center gap-2 mb-2">
-          <span className="border border-neon-green/60 text-neon-green text-xs font-orbitron font-bold px-2 py-1 rounded-sm glow-green">A</span>
-          <h3 className="font-orbitron font-semibold text-neon-green tracking-wider text-sm">ANALYZE — STATISTICAL FINDINGS</h3>
+          <span className="border border-sky-400/60 text-sky-400 text-xs font-semibold px-2 py-1 rounded-sm glow-cyan-sm">A</span>
+          <h3 className="font-semibold text-sky-400 tracking-wider text-sm">ANÁLISIS — HALLAZGOS ESTADÍSTICOS</h3>
         </div>
-        <div className="w-full h-px bg-gradient-to-r from-neon-green/40 to-transparent mb-3" />
-        <div className="space-y-1 text-sm text-cyan-300 font-mono">
+        <div className="w-full h-px bg-gradient-to-r from-sky-400/40 to-transparent mb-3" />
+        <div className="space-y-1 text-sm text-sky-300 font-mono">
           <p>
-            ▸ ANALYZED VARIABLES:{' '}
-            <span className="font-medium text-neon-green">{selectedColumns?.join(', ')}</span>
+            ▸ VARIABLES ANALIZADAS:{' '}
+            <span className="font-medium text-sky-400">{selectedColumns?.join(', ')}</span>
           </p>
           <p>
-            ▸ OUTLIERS DETECTED:{' '}
-            <span className={`font-medium ${totalOutliers > 0 ? 'text-amber-400' : 'text-neon-green'}`}>
-              {totalOutliers} {totalOutliers === 0 ? '(NONE)' : 'ATYPICAL VALUES'}
+            ▸ VALORES ATÍPICOS DETECTADOS:{' '}
+            <span className={`font-medium ${totalOutliers > 0 ? 'text-amber-400' : 'text-sky-400'}`}>
+              {totalOutliers} {totalOutliers === 0 ? '(NINGUNO)' : 'VALORES ATÍPICOS'}
             </span>
           </p>
           {topCorrelations.length > 0 ? (
             <div>
-              <p>▸ NOTABLE CORRELATIONS (|r| ≥ 0.5):</p>
+              <p>▸ CORRELACIONES NOTABLES (|r| ≥ 0.5):</p>
               {topCorrelations.slice(0, 3).map((tc, i) => (
                 <p key={i} className="ml-4 text-xs">
                   — {tc.pair}:{' '}
-                  <span className={tc.value > 0 ? 'text-neon-green font-medium' : 'text-red-400 font-medium'}>
+                  <span className={tc.value > 0 ? 'text-sky-400 font-medium' : 'text-red-400 font-medium'}>
                     r = {tc.value.toFixed(2)}
                   </span>
                 </p>
               ))}
             </div>
           ) : (
-            <p>▸ NO STRONG CORRELATIONS FOUND (|r| ≥ 0.5).</p>
+            <p>▸ NO SE ENCONTRARON CORRELACIONES FUERTES (|r| ≥ 0.5).</p>
           )}
         </div>
       </div>
 
       {/* Construct summary */}
-      <div className="glass-card glass-card-hover rounded-sm p-5 border-l-2 border-electric-blue shadow-card animate-fade-in stagger-4">
+      <div className="glass-card glass-card-hover rounded-sm p-5 border-l-2 border-sky-600 shadow-card animate-fade-in stagger-4">
         <div className="flex items-center gap-2 mb-2">
-          <span className="border border-electric-blue/60 text-electric-blue text-xs font-orbitron font-bold px-2 py-1 rounded-sm" style={{ boxShadow: '0 0 6px #0080FF60' }}>C</span>
-          <h3 className="font-orbitron font-semibold text-electric-blue tracking-wider text-sm">CONSTRUCT — CLUSTERS FOUND</h3>
+          <span className="border border-sky-600/60 text-sky-500 text-xs font-semibold px-2 py-1 rounded-sm" style={{ boxShadow: '0 0 6px #0284C760' }}>C</span>
+          <h3 className="font-semibold text-sky-500 tracking-wider text-sm">CONSTRUCCIÓN — CLUSTERS ENCONTRADOS</h3>
         </div>
-        <div className="w-full h-px bg-gradient-to-r from-electric-blue/40 to-transparent mb-3" />
+        <div className="w-full h-px bg-gradient-to-r from-sky-600/40 to-transparent mb-3" />
         {centroids && centroids.length > 0 ? (
-          <div className="space-y-2 text-sm text-cyan-300 font-mono">
+          <div className="space-y-2 text-sm text-sky-300 font-mono">
             <p>
-              ▸ K-MEANS WITH K = <span className="font-medium text-electric-blue">{k || centroids.length}</span> CLUSTERS
+              ▸ K-MEANS CON K = <span className="font-medium text-sky-500">{k || centroids.length}</span> CLUSTERS
             </p>
             {centroids.map((centroid, i) => {
               const size = clusters ? clusters.filter((c) => c === i).length : 0;
@@ -232,72 +249,72 @@ export default function ExecutePhase({ data, selectedColumns, objective, analysi
                 .map(([col, v]) => `${col}: ${v.toFixed(1)}`)
                 .join(' | ');
               return (
-                <p key={i} className="text-xs ml-2 text-cyan-400">
+                <p key={i} className="text-xs ml-2 text-sky-400">
                   — CLUSTER {i + 1} ({size} pts): {centroidStr}
                 </p>
               );
             })}
           </div>
         ) : (
-          <p className="text-cyan-500 text-sm font-mono">CLUSTERING NOT YET EXECUTED.</p>
+          <p className="text-sky-500 text-sm font-mono">CLUSTERING AÚN NO EJECUTADO.</p>
         )}
       </div>
 
       {/* Execute recommendations */}
       <div className="glass-card glass-card-hover rounded-sm p-5 border-l-2 border-amber-500 shadow-card animate-fade-in stagger-5">
         <div className="flex items-center gap-2 mb-2">
-          <span className="border border-amber-500/60 text-amber-400 text-xs font-orbitron font-bold px-2 py-1 rounded-sm" style={{ boxShadow: '0 0 6px #F59E0B60' }}>E</span>
-          <h3 className="font-orbitron font-semibold text-amber-400 tracking-wider text-sm">EXECUTE — RECOMMENDATIONS</h3>
+          <span className="border border-amber-500/60 text-amber-400 text-xs font-semibold px-2 py-1 rounded-sm" style={{ boxShadow: '0 0 6px #F59E0B60' }}>E</span>
+          <h3 className="font-semibold text-amber-400 tracking-wider text-sm">EJECUCIÓN — RECOMENDACIONES CLÍNICAS</h3>
         </div>
         <div className="w-full h-px bg-gradient-to-r from-amber-400/40 to-transparent mb-3" />
-        <ul className="space-y-2 text-sm text-cyan-300 font-mono">
+        <ul className="space-y-2 text-sm text-sky-300 font-mono">
           {centroids && centroids.length > 0 && (
             <li>
-              ▸ <span className="font-medium text-amber-400">{centroids.length} DISTINCT SEGMENTS</span> IDENTIFIED.
-              CONSIDER DIFFERENTIATED STRATEGIES FOR EACH GROUP.
+              ▸ <span className="font-medium text-amber-400">{centroids.length} SEGMENTOS CLÍNICOS DISTINTOS</span> IDENTIFICADOS.
+              CONSIDERE ESTRATEGIAS DIFERENCIADAS PARA CADA GRUPO DE PACIENTES.
             </li>
           )}
           {totalOutliers > 0 && (
             <li>
               ▸{' '}
-              <span className="font-medium text-amber-400">{totalOutliers} ATYPICAL VALUES</span> DETECTED.
-              REVIEW IF THEY CORRESPOND TO DATA ENTRY ERRORS OR SPECIAL CASES.
+              <span className="font-medium text-amber-400">{totalOutliers} VALORES ATÍPICOS</span> DETECTADOS.
+              VERIFIQUE SI CORRESPONDEN A ERRORES DE CAPTURA O CASOS CLÍNICOS ESPECIALES.
             </li>
           )}
           {topCorrelations.length > 0 && (
             <li>
-              ▸ HIGHLY CORRELATED VARIABLES MAY INDICATE REDUNDANCY. CONSIDER USING ONLY
-              THE MOST RELEVANT FOR FUTURE PREDICTIVE MODELS.
+              ▸ VARIABLES ALTAMENTE CORRELACIONADAS PUEDEN INDICAR REDUNDANCIA CLÍNICA.
+              CONSIDERE USAR SOLO LAS MÁS RELEVANTES EN MODELOS PREDICTIVOS FUTUROS.
             </li>
           )}
           <li>
-            ▸ VALIDATE CLUSTERS WITH DOMAIN EXPERTS BEFORE MAKING STRATEGIC DECISIONS
-            BASED ON THESE SEGMENTS.
+            ▸ VALIDE LOS CLUSTERS CON EXPERTOS CLÍNICOS ANTES DE TOMAR DECISIONES
+            DIAGNÓSTICAS O TERAPÉUTICAS BASADAS EN ESTOS SEGMENTOS.
           </li>
           <li>
-            ▸ COLLECT ADDITIONAL DATA PERIODICALLY TO DETECT CHANGES IN BEHAVIORAL
-            PATTERNS OVER TIME.
+            ▸ RECOPILE DATOS PERIÓDICAMENTE PARA DETECTAR CAMBIOS EN LOS PATRONES
+            CLÍNICOS A LO LARGO DEL TIEMPO.
           </li>
         </ul>
       </div>
 
       {/* Action buttons */}
       <div className="glass-card glass-card-hover rounded-sm p-5 shadow-card">
-        <h3 className="font-mono font-semibold text-cyan-400 mb-4 text-sm tracking-widest">◈ EXPORT REPORT</h3>
-        <div className="w-full h-px bg-gradient-to-r from-neon-cyan/40 to-transparent mb-4" />
+        <h3 className="font-mono font-semibold text-sky-400 mb-4 text-sm tracking-widest">◈ EXPORTAR INFORME</h3>
+        <div className="w-full h-px bg-gradient-to-r from-sky-500/40 to-transparent mb-4" />
         <div className="flex flex-wrap gap-3">
           <button
             onClick={handleExportPDF}
             className="btn-primary"
             style={{ background: 'linear-gradient(135deg, #EF4444, #DC2626)' }}
           >
-            ◈ EXPORT PDF
+            ◈ EXPORTAR PDF
           </button>
           <button onClick={handleExportTXT} className="btn-secondary">
-            ◈ EXPORT TXT
+            ◈ EXPORTAR TXT
           </button>
           <button onClick={onReset} className="btn-secondary ml-auto">
-            ◈ START NEW ANALYSIS
+            ◈ NUEVO ANÁLISIS
           </button>
         </div>
       </div>

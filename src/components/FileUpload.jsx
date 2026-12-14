@@ -33,9 +33,9 @@ function CheckmarkIcon() {
 }
 
 function estimateSize(rowCount) {
-  if (rowCount < 1000) return `~${rowCount} rows`;
-  if (rowCount < 1000000) return `~${(rowCount / 1000).toFixed(1)}K rows`;
-  return `~${(rowCount / 1000000).toFixed(2)}M rows`;
+  if (rowCount < 1000) return `~${rowCount} filas`;
+  if (rowCount < 1000000) return `~${(rowCount / 1000).toFixed(1)}K filas`;
+  return `~${(rowCount / 1000000).toFixed(2)}M filas`;
 }
 
 export default function FileUpload({ onDataLoaded }) {
@@ -82,30 +82,38 @@ export default function FileUpload({ onDataLoaded }) {
 
   return (
     <div className="w-full">
+      {/* Decorative microscope image */}
+      <img
+        src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400&q=80"
+        alt="Microscopio de laboratorio clínico"
+        loading="lazy"
+        className="w-32 h-24 object-cover rounded-lg mx-auto mb-4 opacity-80"
+      />
+
       <div
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         className={`border-2 border-dashed rounded-sm p-12 min-h-48 text-center transition-all duration-200 grid-pattern ${
           isDragging
-            ? 'border-neon-cyan bg-cyan-500/10 scale-105 glow-cyan'
-            : 'border-cyan-500 bg-dark-card hover:border-neon-cyan hover:bg-cyan-500/5 animate-pulse-cyan'
+            ? 'border-sky-400 bg-sky-500/10 scale-105 glow-cyan'
+            : 'border-sky-500 bg-dark-card hover:border-sky-400 hover:bg-sky-500/5 animate-pulse-cyan'
         }`}
       >
         {/* Upload icon with bounce on hover */}
         <div className="flex justify-center mb-4 upload-icon-hover cursor-pointer" onClick={() => inputRef.current?.click()}>
-          <UploadIcon className="w-10 h-10 text-neon-cyan" />
+          <UploadIcon className="w-10 h-10 text-sky-400" />
         </div>
 
-        <p className="text-cyan-300 mb-4 font-mono tracking-wider text-sm">
-          DRAG FILE HERE OR
+        <p className="text-sky-300 mb-4 font-mono tracking-wider text-sm">
+          ARRASTRE ARCHIVO AQUÍ O
         </p>
 
         {/* Loading skeleton progress */}
         {loading ? (
           <div className="mx-auto max-w-xs">
             <div className="skeleton h-10 w-full mb-2" />
-            <p className="text-xs text-cyan-600 font-mono tracking-wider">PROCESSING...</p>
+            <p className="text-xs text-sky-600 font-mono tracking-wider">PROCESANDO...</p>
           </div>
         ) : (
           <button
@@ -114,11 +122,11 @@ export default function FileUpload({ onDataLoaded }) {
             className="btn-primary mx-auto"
             disabled={loading}
           >
-            [ SELECT FILE ]
+            [ SELECCIONAR ARCHIVO ]
           </button>
         )}
 
-        <p className="text-xs text-cyan-700 mt-4 font-mono tracking-wider">SUPPORTED: .CSV · .XLSX · .XLS</p>
+        <p className="text-xs text-sky-700 mt-4 font-mono tracking-wider">FORMATOS: .CSV · .XLSX · .XLS</p>
         <input
           ref={inputRef}
           type="file"
@@ -135,14 +143,14 @@ export default function FileUpload({ onDataLoaded }) {
       )}
 
       {fileName && !error && (
-        <div className="mt-3 p-3 border border-neon-green/40 rounded-sm flex items-center gap-3 bg-neon-green/5">
-          <span className="text-neon-green">
+        <div className="mt-3 p-3 border border-sky-500/40 rounded-sm flex items-center gap-3 bg-sky-500/5">
+          <span className="text-sky-400">
             <CheckmarkIcon />
           </span>
           <div>
-            <p className="text-neon-green font-mono font-semibold text-sm">{fileName}</p>
-            <p className="text-neon-green/70 text-xs font-mono">
-              {estimateSize(rowCount)} LOADED SUCCESSFULLY
+            <p className="text-sky-400 font-mono font-semibold text-sm">{fileName}</p>
+            <p className="text-sky-400/70 text-xs font-mono">
+              {estimateSize(rowCount)} CARGADO CORRECTAMENTE
             </p>
           </div>
         </div>

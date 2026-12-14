@@ -22,19 +22,19 @@ function PhaseProgressBar({ currentPhase }) {
             <div
               className={`flex-1 h-1 transition-all duration-500 ${
                 isCompleted
-                  ? 'bg-cyan-400/60'
+                  ? 'bg-sky-400/60'
                   : isActive
-                  ? 'bg-neon-cyan'
-                  : 'bg-cyan-900/40'
-              } ${isActive ? 'shadow-[0_0_6px_#00FFFF]' : ''}`}
+                  ? 'bg-sky-500'
+                  : 'bg-sky-900/40'
+              } ${isActive ? 'shadow-[0_0_6px_#0EA5E9]' : ''}`}
             />
             <div
               className={`w-5 h-5 flex items-center justify-center rounded-sm text-xs font-mono font-bold transition-all duration-300 ${
                 isCompleted
-                  ? 'bg-cyan-400/20 text-cyan-400 border border-cyan-400/50'
+                  ? 'bg-sky-400/20 text-sky-400 border border-sky-400/50'
                   : isActive
-                  ? 'bg-neon-cyan text-black border border-neon-cyan shadow-[0_0_8px_#00FFFF]'
-                  : 'bg-dark-card text-cyan-900 border border-cyan-900/30'
+                  ? 'bg-sky-500 text-white border border-sky-500 shadow-[0_0_8px_#0EA5E9]'
+                  : 'bg-dark-card text-sky-900 border border-sky-900/30'
               }`}
             >
               {isCompleted ? '✓' : label}
@@ -43,8 +43,8 @@ function PhaseProgressBar({ currentPhase }) {
               <div
                 className={`flex-1 h-1 transition-all duration-500 ${
                   isCompleted
-                    ? 'bg-cyan-400/60'
-                    : 'bg-cyan-900/40'
+                    ? 'bg-sky-400/60'
+                    : 'bg-sky-900/40'
                 }`}
               />
             )}
@@ -70,7 +70,7 @@ export default function App() {
   };
 
   const handleUseSampleData = () => {
-    fetch('/sample-data.csv')
+    fetch('/sample_clinical_data.csv')
       .then((res) => res.text())
       .then((text) => {
         Papa.parse(text, {
@@ -81,7 +81,8 @@ export default function App() {
             const parsed = results.data;
             const allKeys = parsed.length > 0 ? Object.keys(parsed[0]) : [];
             const numericCols = allKeys.filter((key) => {
-              if (key.toLowerCase() === 'id') return false;
+              if (key.toLowerCase() === 'patient_id' || key.toLowerCase() === 'id') return false;
+              if (key.toLowerCase() === 'gender' || key.toLowerCase() === 'diagnosis_group') return false;
               const sample = parsed.slice(0, 20);
               const numCount = sample.filter(
                 (row) =>
@@ -122,36 +123,56 @@ export default function App() {
   return (
     <div className="min-h-screen bg-dark-bg">
       {/* Header */}
-      <header className="bg-black/90 border-b border-cyan-500/30 shadow-lg backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            {/* Logo */}
-            <div className="flex items-center gap-3">
-              <span
-                className="text-3xl text-neon-cyan leading-none select-none"
-                style={{ textShadow: '0 0 15px #00FFFF, 0 0 30px #00FFFF60' }}
-              >
-                ◈
-              </span>
-              <div>
-                <h1 className="text-xl font-orbitron font-bold tracking-widest text-neon-cyan glow-cyan-sm">
-                  PACE DATA ANALYSIS
-                </h1>
-                <p className="text-cyan-400/60 text-xs mt-0.5 font-mono tracking-wider">
-                  UNSUPERVISED ANALYSIS · GOOGLE PACE METHODOLOGY
-                </p>
-              </div>
-            </div>
+      <header className="border-b border-sky-500/30 shadow-lg backdrop-blur-md">
+        <div className="relative" style={{ minHeight: '80px' }}>
+          <img
+            src="https://images.unsplash.com/photo-1579154204601-01588f351e67?w=1920&q=80"
+            alt="Laboratorio clínico profesional"
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover rounded-none"
+            style={{ zIndex: 0 }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: 'linear-gradient(to right, rgba(10,15,30,0.92), rgba(2,132,199,0.75))',
+              zIndex: 1,
+            }}
+          />
+          <div className="relative" style={{ zIndex: 2 }}>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+              <div className="flex items-center justify-between">
+                {/* Logo */}
+                <div className="flex items-center gap-3">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="w-7 h-7 text-sky-400"
+                  >
+                    <path d="M11 2h2v7h7v2h-7v7h-2v-7H4v-2h7V2z" />
+                  </svg>
+                  <div>
+                    <h1 className="text-xl font-semibold font-inter tracking-widest text-sky-400 glow-cyan-sm">
+                      ClinPACE
+                    </h1>
+                    <p className="text-sky-300/70 text-xs mt-0.5 font-mono tracking-wider">
+                      Plataforma de Análisis Clínico
+                    </p>
+                  </div>
+                </div>
 
-            {/* Right side: status + progress */}
-            <div className="flex items-center gap-6">
-              <PhaseProgressBar currentPhase={currentPhase} />
-              <div className="hidden sm:flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-neon-green opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-neon-green" />
-                </span>
-                <span className="text-neon-green text-xs font-mono tracking-widest">SYSTEM ACTIVE</span>
+                {/* Right side: status + progress */}
+                <div className="flex items-center gap-6">
+                  <PhaseProgressBar currentPhase={currentPhase} />
+                  <div className="hidden sm:flex items-center gap-2">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-400" />
+                    </span>
+                    <span className="text-sky-400 text-xs font-mono tracking-widest">SISTEMA ACTIVO</span>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

@@ -14,29 +14,29 @@ import {
 } from 'recharts';
 import { runKMeans } from '../utils/clustering';
 
-const CLUSTER_COLORS = ['#00FFFF', '#39FF14', '#0080FF', '#FF6B35', '#BF5FFF', '#FF2D78', '#00E5FF', '#FFEB3B'];
+const CLUSTER_COLORS = ['#0EA5E9', '#38BDF8', '#0284C7', '#FF6B35', '#BF5FFF', '#FF2D78', '#00E5FF', '#FFEB3B'];
 
 const CHART_TOOLTIP_STYLE = {
-  backgroundColor: '#0A0A0F',
-  border: '1px solid #00FFFF60',
+  backgroundColor: '#0F172A',
+  border: '1px solid #0EA5E960',
   borderRadius: '2px',
   fontFamily: 'JetBrains Mono, monospace',
   fontSize: '11px',
-  color: '#00FFFF',
+  color: '#38BDF8',
 };
 
 const CHART_LEGEND_STYLE = {
   fontFamily: 'JetBrains Mono, monospace',
   fontSize: '11px',
-  color: '#22d3ee',
+  color: '#7dd3fc',
 };
 
 function correlationColor(value) {
   const abs = Math.abs(value);
-  if (value === 1) return '#00FFFF40';
-  if (abs >= 0.7) return value > 0 ? '#39FF1480' : '#FF444480';
-  if (abs >= 0.4) return value > 0 ? '#39FF1430' : '#FF444430';
-  return '#0F0F1A';
+  if (value === 1) return '#0EA5E940';
+  if (abs >= 0.7) return value > 0 ? '#0EA5E980' : '#FF444480';
+  if (abs >= 0.4) return value > 0 ? '#0EA5E930' : '#FF444430';
+  return '#0F172A';
 }
 
 function ScatterIcon() {
@@ -127,35 +127,35 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-fade-in">
       <div>
-        <h2 className="text-2xl font-orbitron font-bold text-neon-cyan mb-1 tracking-wider">
-          ▸ PHASE: CONSTRUCT
+        <h2 className="text-2xl font-semibold text-sky-400 mb-1 tracking-wider">
+          ▸ FASE: CONSTRUCCIÓN
         </h2>
-        <p className="text-cyan-500/70 text-sm font-mono tracking-wider">
-          K-MEANS CLUSTERING · GROUP VISUALIZATION · CENTROID ANALYSIS
+        <p className="text-sky-500/70 text-sm font-mono tracking-wider">
+          CLUSTERING K-MEANS · VISUALIZACIÓN DE GRUPOS · ANÁLISIS DE CENTROIDES
         </p>
       </div>
 
       {/* K selector */}
       <div className="glass-card glass-card-hover rounded-sm p-5 shadow-card animate-fade-in stagger-1">
         <div className="flex items-center gap-2 mb-3">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-neon-cyan">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4 text-sky-400">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
-          <h3 className="font-mono font-semibold text-cyan-400 text-sm tracking-widest">CLUSTERING CONFIGURATION</h3>
+          <h3 className="font-mono font-semibold text-sky-400 text-sm tracking-widest">CONFIGURACIÓN DEL CLUSTERING</h3>
         </div>
-        <div className="w-full h-px bg-gradient-to-r from-neon-cyan/40 to-transparent mb-4" />
+        <div className="w-full h-px bg-gradient-to-r from-sky-500/40 to-transparent mb-4" />
         <div className="flex items-center gap-4">
-          <label className="text-sm text-cyan-500 font-mono tracking-wider">NUMBER OF CLUSTERS (K):</label>
+          <label className="text-sm text-sky-500 font-mono tracking-wider">NÚMERO DE CLUSTERS (K):</label>
           <input
             type="range"
             min={2}
             max={8}
             value={k}
             onChange={(e) => setK(Number(e.target.value))}
-            className="w-40 accent-cyan-400"
+            className="w-40 accent-sky-400"
           />
-          <span className="border border-neon-cyan/60 text-neon-cyan text-sm font-mono font-bold px-3 py-1 rounded-sm min-w-8 text-center glow-cyan-sm">
+          <span className="border border-sky-500/60 text-sky-400 text-sm font-mono font-bold px-3 py-1 rounded-sm min-w-8 text-center glow-cyan-sm">
             {k}
           </span>
         </div>
@@ -164,15 +164,15 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
       {/* Axis selectors */}
       {selectedColumns.length > 2 && (
         <div className="glass-card glass-card-hover rounded-sm p-5 shadow-card animate-fade-in stagger-2">
-          <h3 className="font-mono font-semibold text-cyan-400 mb-3 text-sm tracking-widest">◈ SCATTER PLOT AXES</h3>
-          <div className="w-full h-px bg-gradient-to-r from-neon-cyan/40 to-transparent mb-4" />
+          <h3 className="font-mono font-semibold text-sky-400 mb-3 text-sm tracking-widest">◈ EJES DEL GRÁFICO DE DISPERSIÓN</h3>
+          <div className="w-full h-px bg-gradient-to-r from-sky-500/40 to-transparent mb-4" />
           <div className="flex flex-wrap gap-4">
             <div className="flex items-center gap-2">
-              <label className="text-sm text-cyan-500 font-mono tracking-wider">X AXIS:</label>
+              <label className="text-sm text-sky-500 font-mono tracking-wider">EJE X:</label>
               <select
                 value={xCol}
                 onChange={(e) => setXCol(e.target.value)}
-                className="border border-cyan-500/40 rounded-sm px-2 py-1 text-sm font-mono bg-dark-bg text-cyan-300 focus:outline-none focus:border-neon-cyan cursor-pointer"
+                className="border border-sky-500/40 rounded-sm px-2 py-1 text-sm font-mono bg-dark-bg text-sky-300 focus:outline-none focus:border-sky-400 cursor-pointer"
               >
                 {selectedColumns.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -180,11 +180,11 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
               </select>
             </div>
             <div className="flex items-center gap-2">
-              <label className="text-sm text-cyan-500 font-mono tracking-wider">Y AXIS:</label>
+              <label className="text-sm text-sky-500 font-mono tracking-wider">EJE Y:</label>
               <select
                 value={yCol}
                 onChange={(e) => setYCol(e.target.value)}
-                className="border border-cyan-500/40 rounded-sm px-2 py-1 text-sm font-mono bg-dark-bg text-cyan-300 focus:outline-none focus:border-neon-cyan cursor-pointer"
+                className="border border-sky-500/40 rounded-sm px-2 py-1 text-sm font-mono bg-dark-bg text-sky-300 focus:outline-none focus:border-sky-400 cursor-pointer"
               >
                 {selectedColumns.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -197,18 +197,18 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
 
       {/* Scatter chart */}
       <div className="glass-card glass-card-hover rounded-sm p-5 shadow-card animate-fade-in stagger-3">
-        <h3 className="font-mono font-semibold text-cyan-400 mb-3 text-sm tracking-widest">
+        <h3 className="font-mono font-semibold text-sky-400 mb-3 text-sm tracking-widest">
           <ScatterIcon />
-          CLUSTER VISUALIZATION — {xCol} vs {yCol}
+          VISUALIZACIÓN DE CLUSTERS — {xCol} vs {yCol}
         </h3>
-        <div className="w-full h-px bg-gradient-to-r from-neon-cyan/40 to-transparent mb-4" />
+        <div className="w-full h-px bg-gradient-to-r from-sky-500/40 to-transparent mb-4" />
         <ResponsiveContainer width="100%" height={320}>
           <ScatterChart margin={{ top: 10, right: 30, bottom: 20, left: 20 }}>
-            <CartesianGrid stroke="#00FFFF" strokeOpacity={0.1} />
-            <XAxis dataKey="x" name={xCol} label={{ value: xCol, position: 'insideBottom', offset: -10, fill: '#22d3ee' }} tick={{ fontSize: 11, fill: '#22d3ee' }} />
-            <YAxis dataKey="y" name={yCol} label={{ value: yCol, angle: -90, position: 'insideLeft', fill: '#22d3ee' }} tick={{ fontSize: 11, fill: '#22d3ee' }} />
+            <CartesianGrid stroke="#0EA5E9" strokeOpacity={0.1} />
+            <XAxis dataKey="x" name={xCol} label={{ value: xCol, position: 'insideBottom', offset: -10, fill: '#7dd3fc' }} tick={{ fontSize: 11, fill: '#7dd3fc' }} />
+            <YAxis dataKey="y" name={yCol} label={{ value: yCol, angle: -90, position: 'insideLeft', fill: '#7dd3fc' }} tick={{ fontSize: 11, fill: '#7dd3fc' }} />
             <Tooltip
-              cursor={{ strokeDasharray: '3 3', stroke: '#00FFFF40' }}
+              cursor={{ strokeDasharray: '3 3', stroke: '#0EA5E940' }}
               contentStyle={CHART_TOOLTIP_STYLE}
             />
             <Legend verticalAlign="top" wrapperStyle={CHART_LEGEND_STYLE} />
@@ -231,9 +231,9 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
           <div className="mt-4 p-3 border border-amber-500/50 rounded-sm bg-amber-500/10 flex items-start gap-2">
             <span className="text-amber-400 text-base mt-0.5">⚠</span>
             <p className="text-amber-300 text-xs font-mono">
-              <span className="font-bold">CLUSTER IMBALANCE:</span> Cluster {clusterImbalance.clusterIndex + 1} contains{' '}
-              <span className="text-amber-400 font-bold">{clusterImbalance.pct}%</span> of all data points.
-              Consider adjusting K or reviewing data distribution.
+              <span className="font-bold">DESBALANCE DE CLUSTERS:</span> El Cluster {clusterImbalance.clusterIndex + 1} contiene{' '}
+              <span className="text-amber-400 font-bold">{clusterImbalance.pct}%</span> de todos los datos.
+              Considere ajustar K o revisar la distribución de datos.
             </p>
           </div>
         )}
@@ -241,16 +241,16 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
 
       {/* Bar chart: cluster means */}
       <div className="glass-card glass-card-hover rounded-sm p-5 shadow-card animate-fade-in stagger-4">
-        <h3 className="font-mono font-semibold text-cyan-400 mb-3 text-sm tracking-widest">
+        <h3 className="font-mono font-semibold text-sky-400 mb-3 text-sm tracking-widest">
           <BarIcon />
-          MEAN PER CLUSTER (FIRST SELECTED VARIABLE)
+          MEDIA POR CLUSTER (PRIMERA VARIABLE SELECCIONADA)
         </h3>
-        <div className="w-full h-px bg-gradient-to-r from-neon-cyan/40 to-transparent mb-4" />
+        <div className="w-full h-px bg-gradient-to-r from-sky-500/40 to-transparent mb-4" />
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={clusterStats} margin={{ top: 5, right: 20, bottom: 5, left: 10 }}>
-            <CartesianGrid stroke="#00FFFF" strokeOpacity={0.1} />
-            <XAxis dataKey="cluster" tick={{ fontSize: 11, fill: '#22d3ee', fontFamily: 'JetBrains Mono, monospace' }} />
-            <YAxis tick={{ fontSize: 11, fill: '#22d3ee', fontFamily: 'JetBrains Mono, monospace' }} />
+            <CartesianGrid stroke="#0EA5E9" strokeOpacity={0.1} />
+            <XAxis dataKey="cluster" tick={{ fontSize: 11, fill: '#7dd3fc', fontFamily: 'JetBrains Mono, monospace' }} />
+            <YAxis tick={{ fontSize: 11, fill: '#7dd3fc', fontFamily: 'JetBrains Mono, monospace' }} />
             <Tooltip contentStyle={CHART_TOOLTIP_STYLE} />
             <Legend wrapperStyle={CHART_LEGEND_STYLE} />
             <Bar dataKey={selectedColumns[0]} radius={[2, 2, 0, 0]} isAnimationActive={true} animationDuration={600}>
@@ -265,18 +265,18 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
       {/* Correlation heatmap */}
       {correlations && correlations.length > 0 && (
         <div className="glass-card glass-card-hover rounded-sm p-5 shadow-card animate-fade-in stagger-5">
-          <h3 className="font-mono font-semibold text-cyan-400 mb-3 text-sm tracking-widest">
+          <h3 className="font-mono font-semibold text-sky-400 mb-3 text-sm tracking-widest">
             <HeatIcon />
-            CORRELATION HEATMAP
+            MAPA DE CALOR — CORRELACIONES
           </h3>
-          <div className="w-full h-px bg-gradient-to-r from-neon-cyan/40 to-transparent mb-4" />
+          <div className="w-full h-px bg-gradient-to-r from-sky-500/40 to-transparent mb-4" />
           <div className="overflow-x-auto">
             <table className="text-xs border-collapse font-mono">
               <thead>
                 <tr>
-                  <th className="p-2 border border-cyan-900/40 bg-dark-bg/80 w-24"></th>
+                  <th className="p-2 border border-sky-900/40 bg-dark-bg/80 w-24"></th>
                   {selectedColumns.map((col) => (
-                    <th key={col} className="p-2 border border-cyan-900/40 bg-dark-bg/80 font-semibold text-cyan-500 tracking-wider">
+                    <th key={col} className="p-2 border border-sky-900/40 bg-dark-bg/80 font-semibold text-sky-500 tracking-wider">
                       {col}
                     </th>
                   ))}
@@ -285,7 +285,7 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
               <tbody>
                 {selectedColumns.map((rowCol, i) => (
                   <tr key={rowCol}>
-                    <td className="p-2 border border-cyan-900/40 bg-dark-bg/80 font-semibold text-cyan-500 tracking-wider">{rowCol}</td>
+                    <td className="p-2 border border-sky-900/40 bg-dark-bg/80 font-semibold text-sky-500 tracking-wider">{rowCol}</td>
                     {selectedColumns.map((_, j) => {
                       const val = correlations[i] ? correlations[i][j] : 0;
                       const bg = correlationColor(val);
@@ -294,12 +294,12 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
                         <td
                           key={j}
                           style={{ backgroundColor: isRedundant ? 'rgba(245,158,11,0.2)' : bg }}
-                          className={`p-3 border text-center font-medium w-16 ${isRedundant ? 'text-amber-300 border-amber-500/40' : 'text-cyan-200 border-cyan-900/30'}`}
-                          title={isRedundant ? `REDUNDANT: |r| = ${Math.abs(val).toFixed(2)} ≥ 0.9` : undefined}
+                          className={`p-3 border text-center font-medium w-16 ${isRedundant ? 'text-amber-300 border-amber-500/40' : 'text-sky-200 border-sky-900/30'}`}
+                          title={isRedundant ? `Correlación redundante: |r| = ${Math.abs(val).toFixed(2)} ≥ 0.9` : undefined}
                         >
                           {val.toFixed(2)}
                           {isRedundant && (
-                            <div className="text-[9px] text-amber-400 mt-0.5">REDUNDANT</div>
+                            <div className="text-[9px] text-amber-400 mt-0.5">Correlación redundante</div>
                           )}
                         </td>
                       );
@@ -314,36 +314,36 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
 
       {/* Cluster summary table */}
       <div className="glass-card glass-card-hover rounded-sm p-5 shadow-card">
-        <h3 className="font-mono font-semibold text-cyan-400 mb-3 text-sm tracking-widest">◈ CLUSTER SUMMARY</h3>
-        <div className="w-full h-px bg-gradient-to-r from-neon-cyan/40 to-transparent mb-4" />
+        <h3 className="font-mono font-semibold text-sky-400 mb-3 text-sm tracking-widest">◈ RESUMEN DE CLUSTERS</h3>
+        <div className="w-full h-px bg-gradient-to-r from-sky-500/40 to-transparent mb-4" />
         <div className="overflow-x-auto">
           <table className="min-w-full text-xs font-mono">
             <thead>
-              <tr className="border-b border-cyan-900/50">
-                <th className="px-3 py-2 text-left font-semibold text-cyan-500 tracking-wider">CLUSTER</th>
-                <th className="px-3 py-2 text-right font-semibold text-cyan-500 tracking-wider tabular-nums">SIZE</th>
+              <tr className="border-b border-sky-900/50">
+                <th className="px-3 py-2 text-left font-semibold text-sky-500 tracking-wider">CLUSTER</th>
+                <th className="px-3 py-2 text-right font-semibold text-sky-500 tracking-wider tabular-nums">TAMAÑO</th>
                 {selectedColumns.map((col) => (
-                  <th key={col} className="px-3 py-2 text-right font-semibold text-cyan-500 tracking-wider tabular-nums">
-                    {col} (CENTROID)
+                  <th key={col} className="px-3 py-2 text-right font-semibold text-sky-500 tracking-wider tabular-nums">
+                    {col} (CENTROIDE)
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {centroids.map((centroid, i) => (
-                <tr key={i} className="border-t border-cyan-900/20 hover:bg-cyan-500/5 transition-colors">
+                <tr key={i} className="border-t border-sky-900/20 hover:bg-sky-500/5 transition-colors">
                   <td className="px-3 py-2 flex items-center gap-2">
                     <span
                       className="inline-block w-3 h-3 rounded-sm"
                       style={{ backgroundColor: CLUSTER_COLORS[i % CLUSTER_COLORS.length], boxShadow: `0 0 6px ${CLUSTER_COLORS[i % CLUSTER_COLORS.length]}` }}
                     />
-                    <span className="font-medium text-cyan-300">CLUSTER {i + 1}</span>
+                    <span className="font-medium text-sky-300">CLUSTER {i + 1}</span>
                   </td>
-                  <td className="px-3 py-2 text-right text-cyan-400 tabular-nums">
+                  <td className="px-3 py-2 text-right text-sky-400 tabular-nums">
                     {clusterStats[i]?.size || 0} pts
                   </td>
                   {selectedColumns.map((col) => (
-                    <td key={col} className="px-3 py-2 text-right text-cyan-400 tabular-nums">
+                    <td key={col} className="px-3 py-2 text-right text-sky-400 tabular-nums">
                       {centroid[col] != null ? centroid[col].toFixed(2) : '—'}
                     </td>
                   ))}
@@ -356,7 +356,7 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
 
       <div className="flex justify-end">
         <button onClick={handleNext} className="btn-primary transition-all duration-200">
-          CONTINUE TO EXECUTION →
+          CONTINUAR A EJECUCIÓN →
         </button>
       </div>
     </div>

@@ -1,36 +1,36 @@
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 body {
-  font-family: 'JetBrains Mono', monospace;
-  background-color: #0A0A0F;
+  font-family: 'Inter', sans-serif;
+  background-color: #0A0F1E;
   color: #e2e8f0;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Orbitron', sans-serif;
+  font-family: 'Inter', sans-serif;
 }
 
 .glow-cyan {
-  box-shadow: 0 0 10px #00FFFF, 0 0 20px #00FFFF40;
+  box-shadow: 0 0 10px #0EA5E9, 0 0 20px #0EA5E940;
 }
 
 .glow-cyan-sm {
-  box-shadow: 0 0 6px #00FFFF80, 0 0 12px #00FFFF30;
+  box-shadow: 0 0 6px #0EA5E980, 0 0 12px #0EA5E930;
 }
 
 .glow-green {
-  box-shadow: 0 0 10px #39FF14, 0 0 20px #39FF1440;
+  box-shadow: 0 0 10px #10B981, 0 0 20px #10B98140;
 }
 
 .glass-card {
-  background: rgba(15, 15, 26, 0.8);
+  background: rgba(15, 23, 42, 0.8);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(0, 255, 255, 0.15);
+  border: 1px solid rgba(14, 165, 233, 0.15);
 }
 
 @keyframes fadeIn {
@@ -48,8 +48,8 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @keyframes pulse-cyan {
-  0%, 100% { box-shadow: 0 0 6px #00FFFF60; }
-  50%       { box-shadow: 0 0 18px #00FFFF, 0 0 30px #00FFFF60; }
+  0%, 100% { box-shadow: 0 0 6px #0EA5E960; }
+  50%       { box-shadow: 0 0 18px #0EA5E9, 0 0 30px #0EA5E960; }
 }
 
 .animate-pulse-cyan {
@@ -80,7 +80,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #0F0F1A 25%, #1a1a2e 50%, #0F0F1A 75%);
+  background: linear-gradient(90deg, #0F172A 25%, #1a2a3a 50%, #0F172A 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
   border-radius: 2px;
@@ -92,11 +92,11 @@ h1, h2, h3, h4, h5, h6 {
 
 .glass-card-hover:hover {
   transform: scale(1.005);
-  box-shadow: 0 8px 32px rgba(0,255,255,0.12), 0 2px 8px rgba(0,0,0,0.6);
+  box-shadow: 0 8px 32px rgba(14,165,233,0.12), 0 2px 8px rgba(0,0,0,0.6);
 }
 
 .grid-pattern {
-  background-image: radial-gradient(circle, #00FFFF15 1px, transparent 1px);
+  background-image: radial-gradient(circle, #0EA5E915 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
@@ -112,8 +112,8 @@ h1, h2, h3, h4, h5, h6 {
   gap: 0.5rem;
   min-height: 44px;
   padding: 0 1.5rem;
-  background: linear-gradient(135deg, #00FFFF, #0080FF);
-  color: #000;
+  background: linear-gradient(135deg, #0EA5E9, #0284C7);
+  color: #fff;
   font-family: 'JetBrains Mono', monospace;
   font-weight: 600;
   font-size: 0.75rem;
@@ -125,11 +125,11 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-primary:hover {
-  box-shadow: 0 0 20px #00FFFF80, 0 4px 12px rgba(0,0,0,0.5);
+  box-shadow: 0 0 20px #0EA5E980, 0 4px 12px rgba(0,0,0,0.5);
   transform: translateY(-1px);
 }
 
-.btn-primary:active { transform: translateY(0); box-shadow: 0 0 10px #00FFFF40; }
+.btn-primary:active { transform: translateY(0); box-shadow: 0 0 10px #0EA5E940; }
 .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
 
 .btn-secondary {
@@ -139,28 +139,28 @@ h1, h2, h3, h4, h5, h6 {
   min-height: 44px;
   padding: 0 1.5rem;
   background: transparent;
-  color: #00FFFF;
+  color: #38BDF8;
   font-family: 'JetBrains Mono', monospace;
   font-weight: 600;
   font-size: 0.75rem;
   letter-spacing: 0.1em;
   border-radius: 2px;
-  border: 1px solid rgba(0,255,255,0.4);
+  border: 1px solid rgba(56,189,248,0.4);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .btn-secondary:hover {
-  border-color: #00FFFF;
-  box-shadow: 0 0 12px rgba(0,255,255,0.3);
-  background: rgba(0,255,255,0.05);
+  border-color: #38BDF8;
+  box-shadow: 0 0 12px rgba(56,189,248,0.3);
+  background: rgba(56,189,248,0.05);
 }
 
 .sticky-thead th {
   position: sticky;
   top: 0;
   z-index: 10;
-  background-color: #0A0A0F;
+  background-color: #0A0F1E;
 }
 
 .table-scroll {
@@ -170,8 +170,8 @@ h1, h2, h3, h4, h5, h6 {
 
 .phase-progress-bar {
   height: 2px;
-  background: linear-gradient(90deg, #00FFFF, #0080FF);
-  box-shadow: 0 0 8px #00FFFF60;
+  background: linear-gradient(90deg, #0EA5E9, #0284C7);
+  box-shadow: 0 0 8px #0EA5E960;
   transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
 }
 
