@@ -10,9 +10,12 @@ import {
   BarChart,
   Bar,
   Cell,
+  LineChart,
+  Line,
+  ReferenceLine,
   ResponsiveContainer,
 } from 'recharts';
-import { runKMeans } from '../utils/clustering';
+import { runKMeans, computeElbow, computeSilhouette } from '../utils/clustering';
 
 const CLUSTER_COLORS = ['#0EA5E9', '#38BDF8', '#0284C7', '#FF6B35', '#BF5FFF', '#FF2D78', '#00E5FF', '#FFEB3B'];
 
@@ -119,6 +122,16 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
 
   const correlations = analysisResults?.correlations || [];
 
+  const elbowData = useMemo(() => {
+    if (!data || selectedColumns.length < 2) return null;
+    return computeElbow(data, selectedColumns);
+  }, [data, selectedColumns]);
+
+  const silhouetteData = useMemo(() => {
+    if (!data || selectedColumns.length < 2) return null;
+    return computeSilhouette(data, selectedColumns);
+  }, [data, selectedColumns]);
+
   const handleNext = () => {
     onClusteringComplete({ clusters, centroids, k });
     onNext();
@@ -134,6 +147,122 @@ export default function ConstructPhase({ data, selectedColumns, analysisResults,
           CLUSTERING K-MEANS · VISUALIZACIÓN DE GRUPOS · ANÁLISIS DE CENTROIDES
         </p>
       </div>
+
+      {/* ── Elbow & Silhouette evaluation section ── */}
+      {selectedColumns.length < 2 ? (
+        <div className="text-sky-400 text-sm text-center py-4">
+          Selecciona al menos 2 variables para evaluar clusters
+        </div>
+      ) : !elbowData || !silhouetteData ? (
+        <div className="flex gap-4 mb-6">
+          <div className="flex-1 h-48 bg-gray-800/60 rounded-xl animate-pulse" />
+          <div className="flex-1 h-48 bg-gray-800/60 rounded-xl animate-pulse" />
+        </div>
+      ) : (
+        <>
+          {/* Normalization banner */}
+          <div className="bg-sky-900/40 border border-sky-700/50 rounded-lg p-3 text-sky-300 text-sm mb-4">
+            Los datos fueron normalizados con escalado estándar (z-score) antes del análisis para garantizar que variables con distintas unidades clínicas (g/dL, mg/dL, 10³/µL) contribuyan equitativamente al clustering.
+          </div>
+
+          {/* Two charts */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            {/* Chart 1 — Elbow Method */}
+            {(() => {
+              const optimalElbowK = (() => {
+                if (elbowData.length < 3) return elbowData[0]?.k ?? 2;
+                const d2 = elbowData.slice(1, -1).map((_, i) =>
+                  elbowData[i].inertia - 2 * elbowData[i + 1].inertia + elbowData[i + 2].inertia
+                );
+                return elbowData[d2.indexOf(Math.max(...d2)) + 1].k;
+              })();
+              return (
+                <div className="bg-gray-900/60 border border-sky-800/40 rounded-xl p-4">
+                  <p className="text-sky-300 font-semibold text-sm mb-2">📊 Método del Codo — Inercia por K</p>
+                  <ResponsiveContainer width="100%" height={240}>
+                    <LineChart data={elbowData} margin={{ top: 10, right: 20, bottom: 20, left: 10 }}>
+                      <CartesianGrid stroke="#0EA5E9" strokeOpacity={0.1} />
+                      <XAxis dataKey="k" label={{ value: 'K (clusters)', position: 'insideBottom', offset: -10, fill: '#7dd3fc', fontSize: 11 }} tick={{ fontSize: 11, fill: '#7dd3fc' }} />
+                      <YAxis label={{ value: 'Inercia (WCSS)', angle: -90, position: 'insideLeft', fill: '#7dd3fc', fontSize: 11 }} tick={{ fontSize: 11, fill: '#7dd3fc' }} />
+                      <Tooltip content={({ payload }) => payload && payload.length ? (
+                        <div style={{ backgroundColor: '#0F172A', border: '1px solid #38BDF8', borderRadius: 4, padding: '6px 10px', fontSize: 11, color: '#38BDF8', fontFamily: 'JetBrains Mono, monospace' }}>
+                          K: {payload[0]?.payload.k} — Inercia: {Number(payload[0]?.value).toFixed(2)}
+                        </div>
+                      ) : null} />
+                      <ReferenceLine x={optimalElbowK} stroke="#F59E0B" strokeDasharray="4 4" label={{ value: `K=${optimalElbowK}`, fill: '#F59E0B', fontSize: 11 }} />
+                      <Line type="monotone" dataKey="inertia" stroke="#38BDF8" strokeWidth={2} dot={{ fill: '#38BDF8', r: 4 }} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              );
+            })()}
+
+            {/* Chart 2 — Silhouette Coefficient */}
+            {(() => {
+              const optimalSilhouetteK = silhouetteData.reduce((best, d) => d.score > best.score ? d : best, silhouetteData[0]).k;
+              return (
+                <div className="bg-gray-900/60 border border-sky-800/40 rounded-xl p-4">
+                  <p className="text-sky-300 font-semibold text-sm mb-2">📊 Coeficiente de Silueta por K</p>
+                  <ResponsiveContainer width="100%" height={240}>
+                    <BarChart data={silhouetteData} margin={{ top: 10, right: 20, bottom: 20, left: 10 }}>
+                      <CartesianGrid stroke="#0EA5E9" strokeOpacity={0.1} />
+                      <XAxis dataKey="k" tick={{ fontSize: 11, fill: '#7dd3fc' }} />
+                      <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: '#7dd3fc' }} />
+                      <Tooltip content={({ payload }) => payload && payload.length ? (
+                        <div style={{ backgroundColor: '#0F172A', border: '1px solid #38BDF8', borderRadius: 4, padding: '6px 10px', fontSize: 11, color: '#38BDF8', fontFamily: 'JetBrains Mono, monospace' }}>
+                          K: {payload[0]?.payload.k} — Silueta: {Number(payload[0]?.value).toFixed(4)}
+                        </div>
+                      ) : null} />
+                      <Bar dataKey="score">
+                        {silhouetteData.map((d) => (
+                          <Cell key={d.k} fill={d.k === optimalSilhouetteK ? '#10B981' : '#38BDF8'} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                  <p className="text-sky-400/70 text-xs mt-1">Valores cercanos a 1 indican clusters bien definidos</p>
+                </div>
+              );
+            })()}
+          </div>
+
+          {/* Recommendation card */}
+          {(() => {
+            const optimalElbowK = (() => {
+              if (elbowData.length < 3) return elbowData[0]?.k ?? 2;
+              const d2 = elbowData.slice(1, -1).map((_, i) =>
+                elbowData[i].inertia - 2 * elbowData[i + 1].inertia + elbowData[i + 2].inertia
+              );
+              return elbowData[d2.indexOf(Math.max(...d2)) + 1].k;
+            })();
+            const optimalSilhouetteK = silhouetteData.reduce((best, d) => d.score > best.score ? d : best, silhouetteData[0]).k;
+            return (
+              <div className="bg-gray-900/60 border border-sky-800/40 rounded-xl p-4 mb-6">
+                <p className="text-sky-300 font-semibold text-sm mb-3">🔬 Recomendación de K Óptimo</p>
+                <div className="flex flex-col md:flex-row gap-4 mb-3">
+                  <div className="flex-1">
+                    <p className="text-sky-300 text-sm font-semibold">Método del Codo: K = {optimalElbowK}</p>
+                    <p className="text-sky-400/80 text-xs mt-1">Busca el punto de inflexión donde agregar más clusters aporta poca mejora en la cohesión interna.</p>
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sky-300 text-sm font-semibold">Coeficiente de Silueta: K = {optimalSilhouetteK}</p>
+                    <p className="text-sky-400/80 text-xs mt-1">Mide qué tan similares son los puntos de un cluster comparados con los del cluster más cercano.</p>
+                  </div>
+                </div>
+                {optimalElbowK === optimalSilhouetteK ? (
+                  <div className="bg-emerald-900/50 border border-emerald-500/50 text-emerald-300 rounded-lg px-3 py-2 text-sm">
+                    ✓ Ambos métodos coinciden en K={optimalElbowK}
+                  </div>
+                ) : (
+                  <div className="bg-amber-900/50 border border-amber-500/50 text-amber-300 rounded-lg px-3 py-2 text-sm">
+                    ⚠ Inercia sugiere K={optimalElbowK} · Silueta sugiere K={optimalSilhouetteK} — se recomienda usar K={optimalSilhouetteK} (silueta)
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+        </>
+      )}
 
       {/* K selector */}
       <div className="glass-card glass-card-hover rounded-sm p-5 shadow-card animate-fade-in stagger-1">

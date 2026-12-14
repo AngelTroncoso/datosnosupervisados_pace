@@ -149,3 +149,158 @@ function kmeansppInit(normalized, k, seed) {
 
   return centroids;
 }
+
+/**
+ * Z-score (standard) scaling of numeric columns.
+ * Returns a matrix (array of arrays) in the same row order as data.
+ * Columns with std === 0 are left as zeros.
+ * @param {object[]} data
+ * @param {string[]} columns
+ * @returns {number[][]}
+ */
+function standardScale(data, columns) {
+  const matrix = data.map((row) => columns.map((col) => Number(row[col])));
+  const n = matrix.length;
+
+  const means = columns.map((_, j) => matrix.reduce((s, r) => s + r[j], 0) / n);
+  const stds = columns.map((_, j) => {
+    const variance = matrix.reduce((s, r) => s + (r[j] - means[j]) ** 2, 0) / n;
+    return Math.sqrt(variance);
+  });
+
+  return matrix.map((row) =>
+    row.map((v, j) => (stds[j] === 0 ? 0 : (v - means[j]) / stds[j]))
+  );
+}
+
+/**
+ * Run K-Means on a pre-scaled numeric matrix (array of arrays).
+ * @param {number[][]} scaled
+ * @param {number} k
+ * @returns {{ clusters: number[], centroids: number[][] }}
+ */
+function runKMeansOnMatrix(scaled, k) {
+  const n = scaled.length;
+  const dims = scaled[0].length;
+  const seed = n * 1000 + k * 100 + dims;
+  let centroids = kmeansppInit(scaled, k, seed);
+  let clusters = new Array(n).fill(0);
+  let changed = true;
+  let iterations = 0;
+
+  while (changed && iterations < 100) {
+    changed = false;
+    iterations++;
+
+    // Assign step — capture current centroids in a local const to avoid loop-func lint
+    const currentCentroids = centroids;
+    const newClusters = scaled.map((point) => {
+      let minDist = Infinity;
+      let best = 0;
+      for (let ci = 0; ci < currentCentroids.length; ci++) {
+        const dist = euclidean(point, currentCentroids[ci]);
+        if (dist < minDist) { minDist = dist; best = ci; }
+      }
+      return best;
+    });
+
+    const prevClusters = clusters;
+    if (newClusters.some((c, i) => c !== prevClusters[i])) {
+      changed = true;
+      clusters = newClusters;
+    }
+
+    // Recompute centroids
+    const sums = Array.from({ length: k }, () => new Array(dims).fill(0));
+    const counts = new Array(k).fill(0);
+    const assignedClusters = clusters;
+    for (let i = 0; i < n; i++) {
+      const c = assignedClusters[i];
+      counts[c]++;
+      for (let j = 0; j < dims; j++) {
+        sums[c][j] += scaled[i][j];
+      }
+    }
+    const prevCentroids = centroids;
+    centroids = sums.map((sum, ci) =>
+      counts[ci] === 0 ? prevCentroids[ci] : sum.map((s) => s / counts[ci])
+    );
+  }
+
+  return { clusters, centroids };
+}
+
+/**
+ * Compute inertia (WCSS) for k values from kMin to kMax using z-score scaling.
+ * @param {object[]} data
+ * @param {string[]} columns
+ * @param {number} kMin
+ * @param {number} kMax
+ * @returns {{ k: number, inertia: number }[]}
+ */
+export function computeElbow(data, columns, kMin = 2, kMax = 8) {
+  const scaled = standardScale(data, columns);
+  const results = [];
+  for (let k = kMin; k <= kMax; k++) {
+    const { clusters, centroids } = runKMeansOnMatrix(scaled, k);
+    const inertia = scaled.reduce((sum, point, i) => {
+      const c = centroids[clusters[i]];
+      return sum + point.reduce((s, v, j) => s + (v - c[j]) ** 2, 0);
+    }, 0);
+    results.push({ k, inertia });
+  }
+  return results;
+}
+
+/**
+ * Compute average silhouette coefficient for k values from kMin to kMax using z-score scaling.
+ * @param {object[]} data
+ * @param {string[]} columns
+ * @param {number} kMin
+ * @param {number} kMax
+ * @returns {{ k: number, score: number }[]}
+ */
+export function computeSilhouette(data, columns, kMin = 2, kMax = 8) {
+  const scaled = standardScale(data, columns);
+  const n = scaled.length;
+  const results = [];
+
+  for (let k = kMin; k <= kMax; k++) {
+    const { clusters } = runKMeansOnMatrix(scaled, k);
+
+    // Group point indices by cluster
+    const clusterGroups = Array.from({ length: k }, () => []);
+    clusters.forEach((c, i) => clusterGroups[c].push(i));
+
+    let totalS = 0;
+    for (let i = 0; i < n; i++) {
+      const ci = clusters[i];
+      const inGroup = clusterGroups[ci];
+
+      if (inGroup.length <= 1) {
+        // s(i) = 0 for singleton clusters
+        continue;
+      }
+
+      // a(i): mean distance to other points in same cluster
+      const a = inGroup.reduce((sum, j) => j === i ? sum : sum + euclidean(scaled[i], scaled[j]), 0) / (inGroup.length - 1);
+
+      // b(i): mean distance to nearest other cluster
+      let b = Infinity;
+      for (let c = 0; c < k; c++) {
+        if (c === ci) continue;
+        const otherGroup = clusterGroups[c];
+        if (otherGroup.length === 0) continue;
+        const meanDist = otherGroup.reduce((sum, j) => sum + euclidean(scaled[i], scaled[j]), 0) / otherGroup.length;
+        if (meanDist < b) b = meanDist;
+      }
+
+      const s = (b - a) / Math.max(a, b);
+      totalS += s;
+    }
+
+    results.push({ k, score: totalS / n });
+  }
+
+  return results;
+}
